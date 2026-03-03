@@ -1,0 +1,121 @@
+{
+  "topics": {
+    "0": {
+      "label": "Receipt Tracking & Details",
+      "top_words": [
+        "id",
+        "created",
+        "description",
+        "expenses",
+        "missing",
+        "receipts",
+        "28",
+        "12",
+        "new",
+        "ed47c969"
+      ],
+      "message_count": 31,
+      "percentage": 23.134328358208954
+    },
+    "1": {
+      "label": "Reminder Scheduling",
+      "top_words": [
+        "remind",
+        "minutes",
+        "02",
+        "2026",
+        "id",
+        "reminders",
+        "new",
+        "expense",
+        "ed47c969",
+        "b1f3b38d4627"
+      ],
+      "message_count": 36,
+      "percentage": 26.865671641791046
+    },
+    "2": {
+      "label": "File Upload & Status",
+      "top_words": [
+        "file",
+        "status",
+        "uploaded",
+        "png",
+        "id",
+        "ok",
+        "run",
+        "05",
+        "receipt",
+        "02"
+      ],
+      "message_count": 5,
+      "percentage": 3.731343283582089
+    },
+    "3": {
+      "label": "Expense Management",
+      "top_words": [
+        "id",
+        "description",
+        "created",
+        "expense",
+        "provided",
+        "eur",
+        "user",
+        "currency",
+        "merchant",
+        "expenses"
+      ],
+      "message_count": 9,
+      "percentage": 6.7164179104477615
+    },
+    "4": {
+      "label": "Greetings & Casual Queries",
+      "top_words": [
+        "hey",
+        "receipts",
+        "robot",
+        "missing",
+        "wazzup",
+        "moss",
+        "yo",
+        "say",
+        "ok",
+        "receipt"
+      ],
+      "message_count": 53,
+      "percentage": 39.55223880597015
+    }
+  },
+  "statistics": {
+    "avg_topics_per_session": 2.4210526315789473,
+    "max_topics_per_session": 4,
+    "topic_distribution": {
+      "0": 31,
+      "1": 36,
+      "2": 5,
+      "3": 9,
+      "4": 53
+    },
+    "topic_percentages": {
+      "0": 23.134328358208954,
+      "1": 26.865671641791046,
+      "2": 3.731343283582089,
+      "3": 6.7164179104477615,
+      "4": 39.55223880597015
+    }
+  },
+  "transitions": {
+    "most_common_transitions": {
+      "1->1": 23,
+      "4->4": 20,
+      "4->0": 15,
+      "0->4": 11,
+      "0->0": 8,
+      "4->1": 6,
+      "0->1": 5,
+      "1->0": 4,
+      "1->4": 4,
+      "2->4": 4
+    }
+  }
+}

@@ -1,0 +1,38 @@
+[project]
+name = "agent-observability-experiments"
+version = "0.1.0"
+description = "Receipt chasing agent with Google ADK and Datadog observability"
+requires-python = ">=3.9"
+dependencies = [
+    "google-adk>=1.0.0",
+    "google-cloud-aiplatform[adk,agent-engines]>=1.110.0",
+    "ddtrace>=2.18.0",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "langfuse>=3.7.0",
+    "openinference-instrumentation-google-adk>=0.1.8",
+    "arize-phoenix-otel>=0.14.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+analysis = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+    "seaborn>=0.12.0",
+    "wordcloud>=1.9.0",
+    "scikit-learn>=1.3.0",
+    "nltk>=3.8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]

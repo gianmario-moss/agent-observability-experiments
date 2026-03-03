@@ -1,0 +1,159 @@
+{
+  "session_stats": {
+    "total_sessions": 22,
+    "sessions_with_events": "19",
+    "sessions_without_events": "3",
+    "slack_sessions": "22",
+    "date_range_start": "2026-01-27 14:09:18.178404+00:00",
+    "date_range_end": "2026-02-20 09:55:10.554176+00:00",
+    "date_range_days": 23,
+    "avg_session_duration_seconds": 267099.6475831579,
+    "median_session_duration_seconds": 6930.445767,
+    "std_session_duration_seconds": 472375.68312301335,
+    "min_session_duration_seconds": 3.736058,
+    "max_session_duration_seconds": 1305960.877559,
+    "p25_session_duration_seconds": 652.774147,
+    "p75_session_duration_seconds": 255918.11237699998,
+    "p90_session_duration_seconds": 1294083.7768585999,
+    "p95_session_duration_seconds": 1297274.6066204,
+    "avg_events_per_session": 17.57894736842105,
+    "median_events_per_session": 14.0,
+    "min_events_per_session": "2",
+    "max_events_per_session": "74",
+    "std_events_per_session": 18.602018377565866,
+    "unique_users": 8,
+    "unique_organisations": 2
+  },
+  "event_stats": {
+    "total_events": 334,
+    "user_events": "134",
+    "agent_events": "191",
+    "events_with_function_calls": "69",
+    "total_function_calls": "69",
+    "agent_to_user_ratio": 1.4253731343283582,
+    "avg_user_text_length": 78.18656716417911,
+    "avg_user_word_count": 4.865671641791045,
+    "median_user_word_count": 3.0,
+    "avg_agent_text_length": 137.72774869109946,
+    "avg_agent_word_count": 17.74869109947644,
+    "median_agent_word_count": 17.0,
+    "avg_agent_response_time_seconds": 0.15158588799999997,
+    "median_agent_response_time_seconds": 0.150809,
+    "min_agent_response_time_seconds": 0.089481,
+    "max_agent_response_time_seconds": 0.370245,
+    "p90_agent_response_time_seconds": 0.1836952,
+    "p95_agent_response_time_seconds": 0.2188152,
+    "unique_invocations": 134,
+    "avg_events_per_invocation": 2.4925373134328357
+  },
+  "temporal_stats": {
+    "peak_hour": "10",
+    "peak_hour_count": "76",
+    "hourly_distribution": {
+      "8": 22,
+      "9": 44,
+      "10": 76,
+      "11": 56,
+      "12": 12,
+      "13": 32,
+      "14": 16,
+      "15": 16,
+      "16": 36,
+      "17": 22,
+      "18": 2
+    },
+    "peak_day": "Friday",
+    "peak_day_count": "142",
+    "weekend_events": "0",
+    "weekday_events": "334",
+    "avg_events_per_day": 23.857142857142858,
+    "max_events_per_day": "84",
+    "busiest_date": "2026-02-06"
+  },
+  "function_stats": {
+    "unique_functions": 3,
+    "most_common_function": "schedule_receipt_reminder",
+    "most_common_function_count": 52,
+    "function_distribution": {
+      "schedule_receipt_reminder": 52,
+      "format_expense_url": 14,
+      "run_code": 3
+    },
+    "avg_function_calls_per_session": 3.6315789473684212,
+    "sessions_with_function_calls": "7",
+    "sessions_without_function_calls": "12"
+  },
+  "nlp_stats": {
+    "top_user_keywords_tfidf": {
+      "hey": 0.15946936709633885,
+      "remind": 0.1492537313432835,
+      "receipts": 0.13407095872351843,
+      "id": 0.09586386227317843,
+      "missing": 0.055578197752774644,
+      "created": 0.05378331993704106,
+      "expense": 0.05034899793156303,
+      "new": 0.04884140747997437,
+      "description": 0.04881521116000518,
+      "2026": 0.0451012224870498
+    },
+    "top_user_bigrams": {
+      "expense id": "30",
+      "missing receipts": "21",
+      "4dd3 90a2": "18",
+      "90a2 b1f3b38d4627": "18",
+      "abb8 4dd3": "18",
+      "created user": "18",
+      "currency eur": "18",
+      "ed47c969 abb8": "18",
+      "id ed47c969": "18",
+      "user id": "18"
+    },
+    "lda_topics": {
+      "topic_1": [
+        "receipts",
+        "id",
+        "created",
+        "missing",
+        "description"
+      ],
+      "topic_2": [
+        "remind",
+        "minutes",
+        "02",
+        "2026",
+        "id"
+      ],
+      "topic_3": [
+        "file",
+        "status",
+        "uploaded",
+        "png",
+        "ok"
+      ],
+      "topic_4": [
+        "id",
+        "description",
+        "created",
+        "expense",
+        "provided"
+      ],
+      "topic_5": [
+        "hey",
+        "robot",
+        "wazzup",
+        "yo",
+        "receipts"
+      ]
+    },
+    "n_topics": 5
+  },
+  "telemetry_stats": {
+    "avg_message_length": 115.13473053892216,
+    "median_message_length": 39.5,
+    "avg_inter_event_seconds": 16095.224118031745,
+    "median_inter_event_seconds": 0.214568,
+    "p90_inter_event_seconds": 3856.313474800013,
+    "avg_engagement_score": 0.36895869683732296,
+    "median_engagement_score": 0.3901745771757827
+  }
+}

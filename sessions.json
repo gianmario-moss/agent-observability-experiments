@@ -1,0 +1,886 @@
+[
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4261931919387656192",
+    "session_short_id": "4261931919387656192",
+    "created_time": "2026-02-23T13:51:29.316210Z",
+    "updated_time": "2026-02-23T13:51:29.421235Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4261931919387656192",
+      "createTime": "2026-02-23T13:51:29.316210Z",
+      "updateTime": "2026-02-23T13:51:29.421235Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-23T13:51:29.289298Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4631508563808747520",
+    "session_short_id": "4631508563808747520",
+    "created_time": "2026-02-20T09:55:10.554176Z",
+    "updated_time": "2026-02-23T08:05:38.879446Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4631508563808747520",
+      "createTime": "2026-02-20T09:55:10.554176Z",
+      "updateTime": "2026-02-23T08:05:38.879446Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U02G20T0B25"
+      },
+      "userId": "76b92397-4f6c-4812-94fb-7bdb13e8e0fe",
+      "expireTime": "2027-02-20T09:55:10.532489Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1772919069079502848",
+    "session_short_id": "1772919069079502848",
+    "created_time": "2026-02-05T10:30:24.571539Z",
+    "updated_time": "2026-02-20T13:16:25.449098Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1772919069079502848",
+      "createTime": "2026-02-05T10:30:24.571539Z",
+      "updateTime": "2026-02-20T13:16:25.449098Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U05HNTE9C8Z"
+      },
+      "userId": "2ca4ed96-074a-46a4-8a89-a47446ec7801",
+      "expireTime": "2027-02-05T10:30:24.534941Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4389510452581761024",
+    "session_short_id": "4389510452581761024",
+    "created_time": "2026-02-05T10:30:24.547273Z",
+    "updated_time": "2026-02-20T10:35:34.012678Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4389510452581761024",
+      "createTime": "2026-02-05T10:30:24.547273Z",
+      "updateTime": "2026-02-20T10:35:34.012678Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U07PTB8HCTV"
+      },
+      "userId": "0b16cff9-4993-4c3a-acdc-4ca8bb6dd079",
+      "expireTime": "2027-02-05T10:30:24.510130Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7537526592113737728",
+    "session_short_id": "7537526592113737728",
+    "created_time": "2026-02-05T10:30:24.578685Z",
+    "updated_time": "2026-02-20T09:49:11.933407Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7537526592113737728",
+      "createTime": "2026-02-05T10:30:24.578685Z",
+      "updateTime": "2026-02-20T09:49:11.933407Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U02G20T0B25"
+      },
+      "userId": "76b92397-4f6c-4812-94fb-7bdb13e8e0fe",
+      "expireTime": "2027-02-05T10:30:24.532396Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3412510808419074048",
+    "session_short_id": "3412510808419074048",
+    "created_time": "2026-02-13T11:50:25.024967Z",
+    "updated_time": "2026-02-13T11:50:25.140285Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3412510808419074048",
+      "createTime": "2026-02-13T11:50:25.024967Z",
+      "updateTime": "2026-02-13T11:50:25.140285Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-13T11:50:24.986591Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1043617404422193152",
+    "session_short_id": "1043617404422193152",
+    "created_time": "2026-02-13T11:34:24.728246Z",
+    "updated_time": "2026-02-13T11:47:55.314397Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1043617404422193152",
+      "createTime": "2026-02-13T11:34:24.728246Z",
+      "updateTime": "2026-02-13T11:47:55.314397Z",
+      "displayName": "Anton's test session",
+      "sessionState": {
+        "organisation_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "userId": "00000000-0000-0000-0000-000000000000",
+      "expireTime": "2027-02-13T11:34:24.703874Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8685100072163082240",
+    "session_short_id": "8685100072163082240",
+    "created_time": "2026-02-13T11:36:19.440619Z",
+    "updated_time": "2026-02-13T11:36:19.540973Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8685100072163082240",
+      "createTime": "2026-02-13T11:36:19.440619Z",
+      "updateTime": "2026-02-13T11:36:19.540973Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-13T11:36:19.420977Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8600657579149885440",
+    "session_short_id": "8600657579149885440",
+    "created_time": "2026-02-13T11:36:13.368723Z",
+    "updated_time": "2026-02-13T11:36:13.457526Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8600657579149885440",
+      "createTime": "2026-02-13T11:36:13.368723Z",
+      "updateTime": "2026-02-13T11:36:13.457526Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-13T11:36:13.348829Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3659082888017608704",
+    "session_short_id": "3659082888017608704",
+    "created_time": "2026-02-13T11:30:25.464294Z",
+    "updated_time": "2026-02-13T11:30:25.588968Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3659082888017608704",
+      "createTime": "2026-02-13T11:30:25.464294Z",
+      "updateTime": "2026-02-13T11:30:25.588968Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-13T11:30:25.438691Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4478738020199038976",
+    "session_short_id": "4478738020199038976",
+    "created_time": "2026-02-13T11:30:12.899008Z",
+    "updated_time": "2026-02-13T11:30:13.012289Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4478738020199038976",
+      "createTime": "2026-02-13T11:30:12.899008Z",
+      "updateTime": "2026-02-13T11:30:13.012289Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-13T11:30:12.881607Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8537607184366698496",
+    "session_short_id": "8537607184366698496",
+    "created_time": "2026-02-13T11:30:10.092408Z",
+    "updated_time": "2026-02-13T11:30:10.211767Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8537607184366698496",
+      "createTime": "2026-02-13T11:30:10.092408Z",
+      "updateTime": "2026-02-13T11:30:10.211767Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-13T11:30:10.067786Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2092956117599518720",
+    "session_short_id": "2092956117599518720",
+    "created_time": "2026-02-12T08:18:01.767662Z",
+    "updated_time": "2026-02-12T08:18:01.842855Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2092956117599518720",
+      "createTime": "2026-02-12T08:18:01.767662Z",
+      "updateTime": "2026-02-12T08:18:01.842855Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-12T08:18:01.746458Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4121827749729927168",
+    "session_short_id": "4121827749729927168",
+    "created_time": "2026-02-12T08:17:38.902273Z",
+    "updated_time": "2026-02-12T08:17:38.989787Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4121827749729927168",
+      "createTime": "2026-02-12T08:17:38.902273Z",
+      "updateTime": "2026-02-12T08:17:38.989787Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-12T08:17:38.878016Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4536158915448012800",
+    "session_short_id": "4536158915448012800",
+    "created_time": "2026-02-12T08:07:35.444229Z",
+    "updated_time": "2026-02-12T08:07:35.531874Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4536158915448012800",
+      "createTime": "2026-02-12T08:07:35.444229Z",
+      "updateTime": "2026-02-12T08:07:35.531874Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-12T08:07:35.423317Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7947635633181163520",
+    "session_short_id": "7947635633181163520",
+    "created_time": "2026-02-12T08:07:16.501677Z",
+    "updated_time": "2026-02-12T08:07:16.689610Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7947635633181163520",
+      "createTime": "2026-02-12T08:07:16.501677Z",
+      "updateTime": "2026-02-12T08:07:16.689610Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-12T08:07:16.418742Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1198991591566475264",
+    "session_short_id": "1198991591566475264",
+    "created_time": "2026-02-11T10:14:02.535924Z",
+    "updated_time": "2026-02-11T10:14:02.636693Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1198991591566475264",
+      "createTime": "2026-02-11T10:14:02.535924Z",
+      "updateTime": "2026-02-11T10:14:02.636693Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-11T10:14:02.494283Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/807741373938663424",
+    "session_short_id": "807741373938663424",
+    "created_time": "2026-02-09T17:06:03.088331Z",
+    "updated_time": "2026-02-09T17:06:03.896985Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/807741373938663424",
+      "createTime": "2026-02-09T17:06:03.088331Z",
+      "updateTime": "2026-02-09T17:06:03.896985Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-09T17:06:03.067658Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8400810345685319680",
+    "session_short_id": "8400810345685319680",
+    "created_time": "2026-02-09T13:50:39.967027Z",
+    "updated_time": "2026-02-09T13:50:40.718963Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8400810345685319680",
+      "createTime": "2026-02-09T13:50:39.967027Z",
+      "updateTime": "2026-02-09T13:50:40.718963Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-09T13:50:39.928491Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6666924489147678720",
+    "session_short_id": "6666924489147678720",
+    "created_time": "2026-02-09T10:33:41.061107Z",
+    "updated_time": "2026-02-09T10:33:41.174950Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6666924489147678720",
+      "createTime": "2026-02-09T10:33:41.061107Z",
+      "updateTime": "2026-02-09T10:33:41.174950Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-09T10:33:41.040973Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6143381032465858560",
+    "session_short_id": "6143381032465858560",
+    "created_time": "2026-02-06T17:26:35.250589Z",
+    "updated_time": "2026-02-06T17:26:38.986647Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6143381032465858560",
+      "createTime": "2026-02-06T17:26:35.250589Z",
+      "updateTime": "2026-02-06T17:26:38.986647Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "ABC12345"
+      },
+      "userId": "76b92397-4f6c-4812-94fb-7bdb13e8e0fe",
+      "expireTime": "2027-02-06T17:26:35.237436Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1549709412547952640",
+    "session_short_id": "1549709412547952640",
+    "created_time": "2026-02-06T15:58:30.980117Z",
+    "updated_time": "2026-02-06T15:58:31.097018Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1549709412547952640",
+      "createTime": "2026-02-06T15:58:30.980117Z",
+      "updateTime": "2026-02-06T15:58:31.097018Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-06T15:58:30.962525Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7314316935582187520",
+    "session_short_id": "7314316935582187520",
+    "created_time": "2026-02-06T15:57:31.456845Z",
+    "updated_time": "2026-02-06T15:57:31.557093Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7314316935582187520",
+      "createTime": "2026-02-06T15:57:31.456845Z",
+      "updateTime": "2026-02-06T15:57:31.557093Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-06T15:57:31.423664Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3431369631858688000",
+    "session_short_id": "3431369631858688000",
+    "created_time": "2026-02-06T11:46:17.539193Z",
+    "updated_time": "2026-02-06T14:01:14.412405Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3431369631858688000",
+      "createTime": "2026-02-06T11:46:17.539193Z",
+      "updateTime": "2026-02-06T14:01:14.412405Z",
+      "sessionState": {
+        "organisation_id": "07c8b54f-f4c0-4885-b4ae-a9ca4a8082d3",
+        "slack_user_id": "U0A85R57UUQ"
+      },
+      "userId": "470623f8-dfa6-4d51-85e7-c1478f351439",
+      "expireTime": "2027-02-06T11:46:17.520013Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1837095363769532416",
+    "session_short_id": "1837095363769532416",
+    "created_time": "2026-02-06T13:57:31.204624Z",
+    "updated_time": "2026-02-06T13:57:31.320677Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1837095363769532416",
+      "createTime": "2026-02-06T13:57:31.204624Z",
+      "updateTime": "2026-02-06T13:57:31.320677Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-06T13:57:31.173763Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6457788581451661312",
+    "session_short_id": "6457788581451661312",
+    "created_time": "2026-02-06T13:57:26.884936Z",
+    "updated_time": "2026-02-06T13:57:26.974693Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6457788581451661312",
+      "createTime": "2026-02-06T13:57:26.884936Z",
+      "updateTime": "2026-02-06T13:57:26.974693Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-06T13:57:26.851500Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/517540672949977088",
+    "session_short_id": "517540672949977088",
+    "created_time": "2026-02-06T09:47:57.966016Z",
+    "updated_time": "2026-02-06T09:47:58.073345Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/517540672949977088",
+      "createTime": "2026-02-06T09:47:57.966016Z",
+      "updateTime": "2026-02-06T09:47:58.073345Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-06T09:47:57.938705Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8536199809483145216",
+    "session_short_id": "8536199809483145216",
+    "created_time": "2026-02-06T09:01:32.105095Z",
+    "updated_time": "2026-02-06T09:40:27.394830Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8536199809483145216",
+      "createTime": "2026-02-06T09:01:32.105095Z",
+      "updateTime": "2026-02-06T09:40:27.394830Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "ABC12345"
+      },
+      "userId": "76b92397-4f6c-4812-94fb-7bdb13e8e0fe",
+      "expireTime": "2027-02-06T09:01:32.061190Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6993716937108750336",
+    "session_short_id": "6993716937108750336",
+    "created_time": "2026-02-06T08:55:37.836165Z",
+    "updated_time": "2026-02-06T08:55:42.240529Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6993716937108750336",
+      "createTime": "2026-02-06T08:55:37.836165Z",
+      "updateTime": "2026-02-06T08:55:42.240529Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "ABC12345"
+      },
+      "userId": "76b92397-4f6c-4812-94fb-7bdb13e8e0fe",
+      "expireTime": "2027-02-06T08:55:37.804307Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8265983831840915456",
+    "session_short_id": "8265983831840915456",
+    "created_time": "2026-02-06T08:10:26.180123Z",
+    "updated_time": "2026-02-06T08:10:26.310955Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8265983831840915456",
+      "createTime": "2026-02-06T08:10:26.180123Z",
+      "updateTime": "2026-02-06T08:10:26.310955Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-06T08:10:26.153452Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/884584042580672512",
+    "session_short_id": "884584042580672512",
+    "created_time": "2026-02-05T15:27:08.671109Z",
+    "updated_time": "2026-02-05T15:27:08.776480Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/884584042580672512",
+      "createTime": "2026-02-05T15:27:08.671109Z",
+      "updateTime": "2026-02-05T15:27:08.776480Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-05T15:27:08.652886Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6695353461795454976",
+    "session_short_id": "6695353461795454976",
+    "created_time": "2026-02-05T10:30:24.519927Z",
+    "updated_time": "2026-02-05T10:30:28.744432Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/6695353461795454976",
+      "createTime": "2026-02-05T10:30:24.519927Z",
+      "updateTime": "2026-02-05T10:30:28.744432Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U0A8TV408SJ"
+      },
+      "userId": "49b133ec-bebb-4529-bb98-d443b669418b",
+      "expireTime": "2027-02-05T10:30:24.499298Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8434305867913887744",
+    "session_short_id": "8434305867913887744",
+    "created_time": "2026-02-02T09:30:20.526997Z",
+    "updated_time": "2026-02-05T09:30:28.426481Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/8434305867913887744",
+      "createTime": "2026-02-02T09:30:20.526997Z",
+      "updateTime": "2026-02-05T09:30:28.426481Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U07PTB8HCTV"
+      },
+      "userId": "0b16cff9-4993-4c3a-acdc-4ca8bb6dd079",
+      "expireTime": "2027-02-02T09:30:20.507630Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/588472367081062400",
+    "session_short_id": "588472367081062400",
+    "created_time": "2026-02-04T17:51:54.852902Z",
+    "updated_time": "2026-02-05T08:30:24.829465Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/588472367081062400",
+      "createTime": "2026-02-04T17:51:54.852902Z",
+      "updateTime": "2026-02-05T08:30:24.829465Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U02G20T0B25"
+      },
+      "userId": "76b92397-4f6c-4812-94fb-7bdb13e8e0fe",
+      "expireTime": "2027-02-04T17:51:54.826656Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/9208362053868191744",
+    "session_short_id": "9208362053868191744",
+    "created_time": "2026-02-04T16:36:43.015429Z",
+    "updated_time": "2026-02-04T16:36:43.114667Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/9208362053868191744",
+      "createTime": "2026-02-04T16:36:43.015429Z",
+      "updateTime": "2026-02-04T16:36:43.114667Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-04T16:36:42.990082Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4675489028919787520",
+    "session_short_id": "4675489028919787520",
+    "created_time": "2026-02-04T09:58:34.428201Z",
+    "updated_time": "2026-02-04T09:58:45.160525Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4675489028919787520",
+      "createTime": "2026-02-04T09:58:34.428201Z",
+      "updateTime": "2026-02-04T09:58:45.160525Z",
+      "userId": "27c2b013-2e08-4cb9-ab63-9dee82868dbb",
+      "expireTime": "2027-02-04T09:58:34.366930Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7454209999007383552",
+    "session_short_id": "7454209999007383552",
+    "created_time": "2026-02-04T09:58:34.343161Z",
+    "updated_time": "2026-02-04T09:58:36.828561Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7454209999007383552",
+      "createTime": "2026-02-04T09:58:34.343161Z",
+      "updateTime": "2026-02-04T09:58:36.828561Z",
+      "userId": "27c2b013-2e08-4cb9-ab63-9dee82868dbb",
+      "expireTime": "2027-02-04T09:58:34.310591Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/5182706936952389632",
+    "session_short_id": "5182706936952389632",
+    "created_time": "2026-02-03T13:49:55.905933Z",
+    "updated_time": "2026-02-03T13:50:31.977546Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/5182706936952389632",
+      "createTime": "2026-02-03T13:49:55.905933Z",
+      "updateTime": "2026-02-03T13:50:31.977546Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "ABC12345"
+      },
+      "userId": "76b92397-4f6c-4812-94fb-7bdb13e8e0fe",
+      "expireTime": "2027-02-03T13:49:55.874550Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/408891331939663872",
+    "session_short_id": "408891331939663872",
+    "created_time": "2026-02-03T09:49:39.391765Z",
+    "updated_time": "2026-02-03T09:49:39.486530Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/408891331939663872",
+      "createTime": "2026-02-03T09:49:39.391765Z",
+      "updateTime": "2026-02-03T09:49:39.486530Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-03T09:49:39.357610Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1504391941297537024",
+    "session_short_id": "1504391941297537024",
+    "created_time": "2026-01-29T16:23:25.089982Z",
+    "updated_time": "2026-02-02T15:59:47.153170Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1504391941297537024",
+      "createTime": "2026-01-29T16:23:25.089982Z",
+      "updateTime": "2026-02-02T15:59:47.153170Z",
+      "sessionState": {
+        "slack_user_id": "U0A8TV408SJ",
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53"
+      },
+      "userId": "49b133ec-bebb-4529-bb98-d443b669418b",
+      "expireTime": "2027-01-29T16:23:25.066602Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2766525736868118528",
+    "session_short_id": "2766525736868118528",
+    "created_time": "2026-02-02T15:59:40.821812Z",
+    "updated_time": "2026-02-02T15:59:40.943956Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2766525736868118528",
+      "createTime": "2026-02-02T15:59:40.821812Z",
+      "updateTime": "2026-02-02T15:59:40.943956Z",
+      "sessionState": {
+        "slack_user_id": "U02VBHAJYDQ",
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53"
+      },
+      "userId": "8e246f2b-5503-4e8a-aebc-bc2d7ae2d212",
+      "expireTime": "2027-02-02T15:59:40.775140Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/375114334734385152",
+    "session_short_id": "375114334734385152",
+    "created_time": "2026-02-02T15:59:40.821481Z",
+    "updated_time": "2026-02-02T15:59:40.914519Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/375114334734385152",
+      "createTime": "2026-02-02T15:59:40.821481Z",
+      "updateTime": "2026-02-02T15:59:40.914519Z",
+      "sessionState": {
+        "slack_user_id": "U03S4QJSQV7",
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53"
+      },
+      "userId": "5b83be51-3e1e-4f90-8966-ab728daf81e8",
+      "expireTime": "2027-02-02T15:59:40.773893Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2327424773199495168",
+    "session_short_id": "2327424773199495168",
+    "created_time": "2026-02-02T12:10:13.891005Z",
+    "updated_time": "2026-02-02T12:10:13.984293Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2327424773199495168",
+      "createTime": "2026-02-02T12:10:13.891005Z",
+      "updateTime": "2026-02-02T12:10:13.984293Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-02-02T12:10:13.867255Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3563662870912696320",
+    "session_short_id": "3563662870912696320",
+    "created_time": "2026-02-02T09:55:01.239857Z",
+    "updated_time": "2026-02-02T11:50:31.685624Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3563662870912696320",
+      "createTime": "2026-02-02T09:55:01.239857Z",
+      "updateTime": "2026-02-02T11:50:31.685624Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "ABC12345"
+      },
+      "userId": "76b92397-4f6c-4812-94fb-7bdb13e8e0fe",
+      "expireTime": "2027-02-02T09:55:01.220069Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2265500278323150848",
+    "session_short_id": "2265500278323150848",
+    "created_time": "2026-01-30T11:44:24.346924Z",
+    "updated_time": "2026-01-30T12:32:30.127582Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2265500278323150848",
+      "createTime": "2026-01-30T11:44:24.346924Z",
+      "updateTime": "2026-01-30T12:32:30.127582Z",
+      "sessionState": {
+        "slack_user_id": "U07PTB8HCTV",
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53"
+      },
+      "userId": "0b16cff9-4993-4c3a-acdc-4ca8bb6dd079",
+      "expireTime": "2027-01-30T11:44:24.266397Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1689039526019727360",
+    "session_short_id": "1689039526019727360",
+    "created_time": "2026-01-30T10:55:53.369992Z",
+    "updated_time": "2026-01-30T11:44:15.386260Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1689039526019727360",
+      "createTime": "2026-01-30T10:55:53.369992Z",
+      "updateTime": "2026-01-30T11:44:15.386260Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U07PTB8HCTV"
+      },
+      "userId": "0b16cff9-4993-4c3a-acdc-4ca8bb6dd079",
+      "expireTime": "2027-01-30T10:55:53.283755Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3310335391873105920",
+    "session_short_id": "3310335391873105920",
+    "created_time": "2026-01-30T10:35:19.424389Z",
+    "updated_time": "2026-01-30T10:55:29.822126Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3310335391873105920",
+      "createTime": "2026-01-30T10:35:19.424389Z",
+      "updateTime": "2026-01-30T10:55:29.822126Z",
+      "sessionState": {
+        "slack_user_id": "U07PTB8HCTV",
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53"
+      },
+      "userId": "0b16cff9-4993-4c3a-acdc-4ca8bb6dd079",
+      "expireTime": "2027-01-30T10:35:19.321394Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3479220377899499520",
+    "session_short_id": "3479220377899499520",
+    "created_time": "2026-01-30T10:31:12.768855Z",
+    "updated_time": "2026-01-30T10:31:12.903313Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/3479220377899499520",
+      "createTime": "2026-01-30T10:31:12.768855Z",
+      "updateTime": "2026-01-30T10:31:12.903313Z",
+      "sessionState": {
+        "slack_user_id": "U07PTB8HCTV",
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53"
+      },
+      "userId": "0b16cff9-4993-4c3a-acdc-4ca8bb6dd079",
+      "expireTime": "2027-01-30T10:31:12.691569Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7510645731837870080",
+    "session_short_id": "7510645731837870080",
+    "created_time": "2026-01-27T14:13:12.311844Z",
+    "updated_time": "2026-01-30T10:30:55.263259Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/7510645731837870080",
+      "createTime": "2026-01-27T14:13:12.311844Z",
+      "updateTime": "2026-01-30T10:30:55.263259Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U07PTB8HCTV"
+      },
+      "userId": "0b16cff9-4993-4c3a-acdc-4ca8bb6dd079"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2434385264349544448",
+    "session_short_id": "2434385264349544448",
+    "created_time": "2026-01-30T09:11:09.771862Z",
+    "updated_time": "2026-01-30T09:11:09.976978Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2434385264349544448",
+      "createTime": "2026-01-30T09:11:09.771862Z",
+      "updateTime": "2026-01-30T09:11:09.976978Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-01-30T09:11:09.721932Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4963156455118077952",
+    "session_short_id": "4963156455118077952",
+    "created_time": "2026-01-29T16:01:49.261930Z",
+    "updated_time": "2026-01-29T16:01:49.367648Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/4963156455118077952",
+      "createTime": "2026-01-29T16:01:49.261930Z",
+      "updateTime": "2026-01-29T16:01:49.367648Z",
+      "userId": "vais-query-reasoning-engine",
+      "expireTime": "2027-01-29T16:01:49.237974Z"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2821272619838341120",
+    "session_short_id": "2821272619838341120",
+    "created_time": "2026-01-27T14:30:23.163220Z",
+    "updated_time": "2026-01-27T14:30:23.281173Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/2821272619838341120",
+      "createTime": "2026-01-27T14:30:23.163220Z",
+      "updateTime": "2026-01-27T14:30:23.281173Z",
+      "userId": "vais-query-reasoning-engine"
+    }
+  },
+  {
+    "session_id": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1767430307033645056",
+    "session_short_id": "1767430307033645056",
+    "created_time": "2026-01-27T14:09:18.178404Z",
+    "updated_time": "2026-01-27T14:10:53.328961Z",
+    "metadata": {},
+    "events": [],
+    "raw_session": {
+      "name": "projects/174321067722/locations/europe-west3/reasoningEngines/4894251710672797696/sessions/1767430307033645056",
+      "createTime": "2026-01-27T14:09:18.178404Z",
+      "updateTime": "2026-01-27T14:10:53.328961Z",
+      "sessionState": {
+        "organisation_id": "e64e1506-eab7-4817-a80a-791c905c0a53",
+        "slack_user_id": "U07PTB8HCTV"
+      },
+      "userId": "0b16cff9-4993-4c3a-acdc-4ca8bb6dd079"
+    }
+  }
+]

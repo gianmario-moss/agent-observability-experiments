@@ -21,14 +21,15 @@ An intelligent receipt chasing agent built with Google's Agent Development Kit (
 ### Prerequisites
 
 - Python 3.9+
+- [uv](https://github.com/astral-sh/uv) package manager
 - Google Cloud account with gcloud CLI authenticated
-- Datadog account with API key
+- Datadog account with API key (optional, for observability)
 
 ### Installation
 
-1. Install dependencies:
+1. Install uv (if not already installed):
 ```bash
-pip install -r requirements.txt
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
 2. Configure environment:
@@ -42,6 +43,8 @@ cp .env.example .env
 gcloud auth application-default login
 gcloud config set project YOUR_PROJECT_ID
 ```
+
+**Note:** No need to manually install dependencies - `uv run` will handle this automatically!
 
 ## Usage
 
@@ -58,7 +61,7 @@ Uses Datadog's official `ddtrace-run` command:
 #### Option 2: Manual Instrumentation
 Explicit tracing with full control:
 ```bash
-python main.py
+uv run python main.py
 ```
 
 **See [Datadog Setup Guide](./docs/DATADOG_SETUP.md) for detailed comparison and configuration.**
@@ -67,20 +70,14 @@ python main.py
 
 #### Interactive Mode (Basic - No Datadog)
 ```bash
-# Activate virtual environment
-source .venv/bin/activate
-
 # Run the agent in interactive mode
-adk run src.agent
+uv run adk run src.agent
 ```
 
 #### Web Interface
 ```bash
-# Activate virtual environment
-source .venv/bin/activate
-
 # Start the web UI
-adk web
+uv run adk web
 
 # Open http://localhost:8000 in your browser
 # Select "receipt_chaser" agent from the dropdown
@@ -88,7 +85,7 @@ adk web
 
 ### Quick Test
 ```bash
-python tests/test_adk_simple.py
+uv run python tests/test_adk_simple.py
 ```
 
 ## Tools
@@ -107,7 +104,7 @@ Download and analyze session data from deployed Vertex AI Reasoning Engines.
 Download all sessions from your deployed agent:
 
 ```bash
-python scripts/download_sessions_rest.py \
+uv run python scripts/download_sessions_rest.py \
   --project vanta-staging \
   --location europe-west3 \
   --engine-id 4894251710672797696 \
@@ -125,13 +122,76 @@ Analyze downloaded session data:
 
 ```bash
 # Show analysis
-python scripts/analyze_sessions.py sessions.json
+uv run python scripts/analyze_sessions.py sessions.json
 
 # Export conversations to text
-python scripts/analyze_sessions.py sessions.json --export conversations.txt
+uv run python scripts/analyze_sessions.py sessions.json --export conversations.txt
 ```
 
 **Note:** The current Sessions API (v1beta1) returns session metadata but no conversation events. See [Session Data Findings](./docs/SESSION_DATA_FINDINGS.md) for details and workarounds.
+
+## Telemetry Analysis & Data Warehouse
+
+### Overview
+
+The `telemetry-analyzer` CLI provides comprehensive analysis of agent telemetry data with **local warehouse capabilities** for efficient data storage and analysis.
+
+**Key Features:**
+- 📊 Fetch sessions from Vertex AI and store in local warehouse
+- 💾 Date-partitioned fact tables (CSV/JSONL/Parquet)
+- 🚀 Analyze from warehouse without re-fetching (faster, offline-capable)
+- 📈 DataFrame-based metrics calculation
+- 🔄 Incremental data appends with automatic deduplication
+
+### Quick Start
+
+**Fetch and store in warehouse:**
+```bash
+uv run telemetry-analyze analyze \
+  --project-id vanta-staging \
+  --location europe-west3 \
+  --agent-id YOUR_AGENT_ID \
+  --start-date 2026-02-01 \
+  --end-date 2026-03-01 \
+  --warehouse-dir ./warehouse \
+  --output-dir ./reports
+```
+
+**Analyze from warehouse (no API calls):**
+```bash
+uv run telemetry-analyze analyze \
+  --use-warehouse \
+  --warehouse-dir ./warehouse \
+  --start-date 2026-02-01 \
+  --end-date 2026-03-01 \
+  --output-dir ./reports
+```
+
+**Warehouse structure:**
+```
+warehouse/
+├── 2026-02-01/
+│   ├── fact_sessions.csv        # One row per session
+│   ├── fact_events.csv          # One row per event
+│   ├── fact_tool_calls.csv      # One row per tool call
+│   └── sessions.json.gz         # Original Session objects
+├── 2026-02-02/
+│   └── ...
+└── 2026-03-01/
+    └── ...
+```
+
+### Documentation
+
+For detailed warehouse documentation, see the Python API examples in `tests/examples/example_warehouse_analysis.py`.
+
+### Use Cases
+
+1. **Daily monitoring**: Fetch yesterday's data and append to warehouse
+2. **Historical analysis**: Analyze months of data without re-fetching
+3. **Cost tracking**: Calculate LLM API costs from warehouse data
+4. **BigQuery export**: Upload fact tables to cloud for dashboards
+5. **Offline analysis**: Work with cached data when offline
 
 ## LLM Observability
 
@@ -211,13 +271,13 @@ PHOENIX_ENABLED=0
 **Step 3: Run Agent**
 ```bash
 # Environment variables are automatically loaded from .env
-python main.py
+uv run python main.py
 
 # Or using ADK CLI
-adk run src.agent
+uv run adk run src.agent
 
 # Or using ADK Web UI
-adk web --port 8000
+uv run adk web --port 8000
 ```
 
 **Step 4: View Traces**
@@ -329,16 +389,16 @@ LANGFUSE_ENABLED=0
 **Step 3: Run Agent**
 ```bash
 # Environment variables are automatically loaded from .env
-python main.py
+uv run python main.py
 
 # Or using ADK CLI
-adk run src.agent
+uv run adk run src.agent
 
 # Or using ADK Web UI
-adk web --port 8000
+uv run adk web --port 8000
 
 # Or use the test script
-python test_phoenix.py
+uv run python tests/test_phoenix.py
 ```
 
 **Step 4: View Traces**

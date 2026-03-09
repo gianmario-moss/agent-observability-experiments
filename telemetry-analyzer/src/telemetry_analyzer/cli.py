@@ -148,6 +148,8 @@ def cli():
       telemetry-analyzer transform \\
         --input-dir ./raw_data \\
         --warehouse-dir ./warehouse \\
+        --start-date 2026-03-01 \\
+        --end-date 2026-03-01 \\
         --format csv
 
       # Weekly job: Transform and report
@@ -303,6 +305,8 @@ def download(
 @click.option("--input-dir", type=click.Path(exists=True), required=True, help="Input directory with raw JSON files")
 @click.option("--warehouse-dir", type=click.Path(), default="./warehouse", help="Warehouse directory")
 @click.option("--format", "warehouse_format", type=click.Choice(["csv", "jsonl", "parquet"]), default="csv", help="Warehouse format")
+@click.option("--start-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="Start date (YYYY-MM-DD) - process files from this date onwards")
+@click.option("--end-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="End date (YYYY-MM-DD) - process files up to this date")
 @click.option("--category", multiple=True, help="Filter by session categories")
 @click.option("--overwrite", is_flag=True, help="Overwrite existing date partitions")
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
@@ -310,6 +314,8 @@ def transform(
     input_dir: str,
     warehouse_dir: str,
     warehouse_format: str,
+    start_date: datetime,
+    end_date: datetime,
     category: tuple,
     overwrite: bool,
     verbose: bool,
@@ -320,11 +326,15 @@ def transform(
     date-partitioned warehouse fact tables. This is the Load step in the
     ELT (Extract-Load-Transform) pipeline.
 
+    Date parameters are required to ensure you know exactly which data is being processed.
+
     \b
     Example:
       telemetry-analyzer transform \\
         --input-dir ./raw_data \\
         --warehouse-dir ./warehouse \\
+        --start-date 2026-03-01 \\
+        --end-date 2026-03-04 \\
         --format csv
 
     \b
@@ -347,16 +357,48 @@ def transform(
         click.echo(f"Input: {input_dir}/")
         click.echo(f"Warehouse: {warehouse_dir}/")
         click.echo(f"Format: {warehouse_format}")
+        click.echo(f"Date range: {start_date.date()} to {end_date.date()}")
         click.echo(f"Mode: {'OVERWRITE' if overwrite else 'APPEND (deduplicate)'}")
         click.echo()
 
         # Find all JSON files in input directory
         input_path = Path(input_dir)
-        json_files = sorted(input_path.glob("*.json"))
+        all_json_files = sorted(input_path.glob("*.json"))
 
-        if not json_files:
+        if not all_json_files:
             click.echo(f"✗ No JSON files found in {input_dir}", err=True)
             sys.exit(1)
+
+        # Filter JSON files by date range
+        json_files = []
+        for json_file in all_json_files:
+            # Try to parse date from filename (e.g., "2026-03-01.json")
+            try:
+                file_date_str = json_file.stem  # Remove .json extension
+                file_date = datetime.strptime(file_date_str, "%Y-%m-%d").date()
+
+                # Check if file date is within range
+                if file_date < start_date.date():
+                    if verbose:
+                        click.echo(f"  Skipping {json_file.name} (before {start_date.date()})")
+                    continue
+                if file_date > end_date.date():
+                    if verbose:
+                        click.echo(f"  Skipping {json_file.name} (after {end_date.date()})")
+                    continue
+
+                json_files.append(json_file)
+            except ValueError:
+                # Not a date-formatted filename, warn but skip it
+                if verbose:
+                    click.echo(f"  Warning: Skipping {json_file.name} (doesn't match YYYY-MM-DD.json format)")
+
+        if not json_files:
+            click.echo(f"✗ No JSON files found in date range", err=True)
+            sys.exit(1)
+
+        if verbose and len(json_files) < len(all_json_files):
+            click.echo(f"Filtered to {len(json_files)} of {len(all_json_files)} files based on date range")
 
         click.echo(f"Found {len(json_files)} JSON files")
         click.echo()

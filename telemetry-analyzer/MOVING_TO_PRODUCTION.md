@@ -136,35 +136,24 @@ uv run telemetry-analyze analyze \
 
 ### 4. Set Up Automation (Optional)
 
-Create a cron job or scheduled task for daily monitoring:
+Use the Python automation scripts in `examples/`:
 
 ```bash
-#!/bin/bash
-# daily-telemetry.sh
+# Set environment variables
+export GOOGLE_CLOUD_PROJECT=your-project-id
+export AGENT_ID=your-agent-id
 
-cd /path/to/telemetry-analyzer
-
-# Get yesterday's date
-YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
-
-# Run analysis
-uv run telemetry-analyze analyze \
-  --project-id YOUR_PROJECT \
-  --location us-central1 \
-  --agent-id YOUR_AGENT \
-  --start-date $YESTERDAY \
-  --end-date $YESTERDAY \
-  --warehouse-dir /data/warehouse \
-  --output-dir /data/daily-reports
-
-# Optional: Send report via email or Slack
+# Test the script
+python examples/daily_download.py
 ```
 
-Add to crontab:
+Add to crontab (Linux/macOS):
 ```bash
 # Run daily at 2 AM
-0 2 * * * /path/to/daily-telemetry.sh
+0 2 * * * cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/daily_download.py >> /var/log/telemetry.log 2>&1
 ```
+
+Or use Task Scheduler (Windows) - see [`examples/README.md`](examples/README.md) for complete automation guide.
 
 ## Integration with Existing Systems
 

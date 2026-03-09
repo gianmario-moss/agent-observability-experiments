@@ -14,10 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `download`: Download from Vertex AI → Date-partitioned warehouse (direct)
   - `calculate-metrics`: Aggregate metrics over any date range
   - `generate-report`: Generate report from metrics (1:1 mapping)
-- **Automation Scripts**: Ready-to-use cron job examples
-  - `examples/daily_download.sh`: Daily data collection
-  - `examples/weekly_report.sh`: Weekly aggregation and reporting
+- **Automation Scripts**: Ready-to-use Python automation examples (cross-platform)
+  - `examples/daily_download.py`: Daily data collection
+  - `examples/weekly_report.py`: Weekly aggregation and reporting
   - `examples/monthly_report.py`: Monthly comprehensive reports
+  - `examples/README.md`: Complete automation guide with scheduling examples
 - **Overwrite Support**: `--overwrite` flag for safe re-runs of same date
 - **Flexible Aggregation**: Calculate metrics over any date range in warehouse
 - Support for multiple formats: CSV, JSONL, Parquet

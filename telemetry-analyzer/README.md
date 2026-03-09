@@ -61,15 +61,32 @@ The telemetry analyzer follows an **ELT (Extract-Load-Transform)** pipeline:
 - **Transform (calculate-metrics)**: Warehouse → Aggregated metrics
 - **Report (generate-report)**: Metrics → Analysis reports
 
+### Step 0: Configure Environment Variables
+
+Create a `.env` file in the `telemetry-analyzer` directory with your Google Cloud credentials:
+
+```bash
+# .env
+# Google Cloud Credentials (read from .env - don't type in CLI)
+GOOGLE_CLOUD_PROJECT=vanta-staging
+GOOGLE_CLOUD_LOCATION=europe-west3
+AGENT_ID=1234567890123456789
+```
+
+**How to find your values:**
+- **GOOGLE_CLOUD_PROJECT**: Run `gcloud config get-value project`
+- **AGENT_ID**: Find in Google Cloud Console → Vertex AI → Agents
+- **GOOGLE_CLOUD_LOCATION**: Check your agent's region (e.g., `us-central1`, `europe-west3`)
+
+Once configured, the CLI reads credentials from `.env` automatically - you only need to specify local paths and dates in commands!
+
 ### Step 1: Extract - Download Raw Data from Vertex AI
 
 Download sessions from Vertex AI and save to JSON files:
 
 ```bash
+# The CLI reads GOOGLE_CLOUD_PROJECT, AGENT_ID, and GOOGLE_CLOUD_LOCATION from .env
 uv run telemetry-analyzer download \
-  --project-id YOUR_PROJECT_ID \
-  --location us-central1 \
-  --agent-id YOUR_AGENT_ID \
   --start-date 2026-03-01 \
   --end-date 2026-03-04 \
   --output-dir ./raw_data
@@ -89,6 +106,7 @@ raw_data/
 Transform the raw JSON files into a date-partitioned warehouse:
 
 ```bash
+# Transform to warehouse (specify local paths in CLI)
 uv run telemetry-analyzer transform \
   --input-dir ./raw_data \
   --warehouse-dir ./warehouse \
@@ -115,6 +133,7 @@ warehouse/
 Calculate metrics by aggregating warehouse data (no API calls required):
 
 ```bash
+# Calculate metrics from warehouse
 uv run telemetry-analyzer calculate-metrics \
   --warehouse-dir ./warehouse \
   --start-date 2026-03-01 \
@@ -129,6 +148,7 @@ uv run telemetry-analyzer calculate-metrics \
 Generate analysis report from the metrics file:
 
 ```bash
+# Generate report
 uv run telemetry-analyzer generate-report \
   --metrics metrics.json \
   --warehouse-dir ./warehouse \
@@ -175,92 +195,403 @@ If the transform step creates empty files, verify:
 - Category filters (if used) match your session categories
 - Sessions pass minimum duration filters (default: no filter)
 
-## Automation Patterns
+## Automation & Scheduling
 
 All automation examples use Python for cross-platform compatibility (Windows, macOS, Linux).
 
-See [`examples/README.md`](examples/README.md) for complete documentation including:
-- Environment variables and configuration
-- Cross-platform scheduling (cron, Task Scheduler, Kubernetes)
-- Optional notifications (Slack, email)
-- Troubleshooting guide
+### Configuration
 
-### Daily Download Job
+All scripts and CLI commands read configuration from environment variables. You can set these in multiple ways:
 
-Download yesterday's data every day and store in warehouse:
+#### Option 1: Using .env file (Recommended)
+
+Create a `.env` file in the `telemetry-analyzer` directory:
 
 ```bash
-# examples/daily_download.py
-# Cron: 0 2 * * * /path/to/venv/bin/python /path/to/examples/daily_download.py
+# .env
+# Google Cloud Credentials
+GOOGLE_CLOUD_PROJECT=vanta-staging
+GOOGLE_CLOUD_LOCATION=europe-west3
+AGENT_ID=1234567890123456789
 
-python examples/daily_download.py
+# Optional: Notifications
+# SLACK_WEBHOOK_URL=https://hooks.slack.com/services/YOUR/WEBHOOK/URL
 ```
+
+**Note:** Local paths (`WAREHOUSE_DIR`, `REPORTS_DIR`, etc.) are specified in CLI commands, not in `.env`
+
+**How to find your values:**
+
+1. **GOOGLE_CLOUD_PROJECT**: Your GCP project ID
+   ```bash
+   gcloud config get-value project
+   # Example: vanta-staging
+   ```
+
+2. **GOOGLE_CLOUD_LOCATION**: The region where your agent is deployed
+   ```bash
+   # Common values: us-central1, europe-west3, asia-southeast1
+   # Check Vertex AI console for your agent's location
+   ```
+
+3. **AGENT_ID**: Your ADK agent's ID
+   ```bash
+   # Find in Google Cloud Console → Vertex AI → Agents
+   # Or from your agent deployment logs
+   # Example: 1234567890123456789
+   ```
+
+#### Option 2: Export environment variables
+
+```bash
+export GOOGLE_CLOUD_PROJECT="vanta-staging"
+export GOOGLE_CLOUD_LOCATION="europe-west3"
+export AGENT_ID="1234567890123456789"
+export WAREHOUSE_DIR="./warehouse"
+```
+
+#### Option 3: CLI arguments (override environment variables)
+
+```bash
+# Credentials from .env, local paths in CLI:
+uv run telemetry-analyzer download \
+  --start-date 2026-03-08 \
+  --end-date 2026-03-08 \
+  --output-dir ./raw_data
+
+# Override .env credentials if needed:
+uv run telemetry-analyzer download \
+  --project-id different-project \
+  --agent-id different-agent \
+  --start-date 2026-03-08 \
+  --end-date 2026-03-08 \
+  --output-dir ./raw_data
+```
+
+### Automation Scripts
+
+#### `daily_download.py` - Daily Download Job
+
+Download yesterday's data every day and store in warehouse.
 
 **What it does:**
 1. Calculates yesterday's date (cross-platform)
 2. Downloads raw telemetry from Vertex AI
 3. Transforms to warehouse tables
 
-**Required environment variables:**
-- `GOOGLE_CLOUD_PROJECT` - Your GCP project ID
-- `AGENT_ID` - Your ADK agent ID
+**Schedule:** Daily at 2 AM
 
-**Result:** Each day, a new directory is created in the warehouse:
-- `warehouse/2026-03-01/` (Monday)
-- `warehouse/2026-03-02/` (Tuesday)
-- `warehouse/2026-03-03/` (Wednesday)
-- ...
+**Environment variables:**
+- `GOOGLE_CLOUD_PROJECT` (required) - Google Cloud project ID
+- `AGENT_ID` (required) - ADK agent ID
+- `GOOGLE_CLOUD_LOCATION` (optional) - Default: `europe-west3`
+- `RAW_DATA_DIR` (optional) - Default: `/data/raw_data`
+- `WAREHOUSE_DIR` (optional) - Default: `/data/warehouse`
+- `WAREHOUSE_FORMAT` (optional) - Default: `csv`
 
-### Weekly Reporting Job
-
-Calculate metrics and generate report for the past week:
-
+**Usage:**
 ```bash
-# examples/weekly_report.py
-# Cron: 0 9 * * 1 /path/to/venv/bin/python /path/to/examples/weekly_report.py
+# With .env file:
+python examples/daily_download.py
 
-python examples/weekly_report.py
+# Or with environment variables:
+export GOOGLE_CLOUD_PROJECT="vanta-staging"
+export AGENT_ID="1234567890123456789"
+python examples/daily_download.py
 ```
 
+**Result:** Each day creates a new partition:
+```
+warehouse/
+├── 2026-03-01/
+├── 2026-03-02/
+└── 2026-03-03/
+```
+
+#### `weekly_report.py` - Weekly Reporting Job
+
+Generate weekly report for the past week (Monday-Sunday).
+
 **What it does:**
-1. Calculates last week's Monday-Sunday range (cross-platform)
+1. Calculates last week's Monday-Sunday range (ISO week format)
 2. Aggregates metrics from warehouse
 3. Generates analysis notebook with visualizations
 
-**Result:** Weekly reports aggregate all daily data:
-- Week 2026-W09: Aggregates `warehouse/2026-02-24/` through `warehouse/2026-03-01/`
-- Week 2026-W10: Aggregates `warehouse/2026-03-02/` through `warehouse/2026-03-08/`
-- ...
+**Schedule:** Weekly on Monday at 9 AM
+
+**Environment variables:**
+- `WAREHOUSE_DIR` (optional) - Default: `/data/warehouse`
+- `REPORTS_DIR` (optional) - Default: `/data/reports`
+- `WAREHOUSE_FORMAT` (optional) - Default: `csv`
+
+**Usage:**
+```bash
+python examples/weekly_report.py
+```
 
 **Output:**
 - `reports/YYYY-Www/metrics.json`
 - `reports/YYYY-Www/analysis_report.ipynb`
 - `reports/YYYY-Www/analysis_report.html` (if jupyter installed)
 
-### Monthly Reporting Job
+#### `monthly_report.py` - Monthly Reporting Job
 
-Generate comprehensive monthly report:
-
-```bash
-# examples/monthly_report.py
-# Cron: 0 10 1 * * /path/to/venv/bin/python /path/to/examples/monthly_report.py
-
-python examples/monthly_report.py
-```
+Generate comprehensive monthly report.
 
 **What it does:**
 1. Calculates previous month's date range
 2. Aggregates metrics from warehouse
 3. Generates analysis notebook with visualizations
 
-**Result:** Monthly reports aggregate entire month of daily data:
-- Month 2026-02: Aggregates all days from `2026-02-01/` to `2026-02-29/`
-- Month 2026-03: Aggregates all days from `2026-03-01/` to `2026-03-31/`
+**Schedule:** Monthly on 1st at 10 AM
+
+**Usage:**
+```bash
+python examples/monthly_report.py
+```
 
 **Output:**
 - `reports/YYYY-MM/metrics.json`
 - `reports/YYYY-MM/analysis_report.ipynb`
 - `reports/YYYY-MM/analysis_report.html` (if jupyter installed)
+
+### CLI vs Python API
+
+#### Use CLI (via `uv run telemetry-analyzer`)
+
+**Good for:**
+- ✅ Automation scripts (cron jobs, scheduled tasks)
+- ✅ Ad-hoc analysis from command line
+- ✅ Scheduled reports (daily/weekly/monthly)
+- ✅ Simple, repeatable workflows
+
+**Example:**
+```bash
+uv run telemetry-analyzer download \
+    --start-date 2024-01-01 \
+    --end-date 2024-01-31
+```
+
+#### Use Python API (import `telemetry_analyzer`)
+
+**Good for:**
+- ✅ Custom analytics and queries
+- ✅ Integration with existing Python code
+- ✅ Advanced data manipulation (pandas, numpy)
+- ✅ Custom visualizations (matplotlib, plotly)
+- ✅ Interactive Jupyter notebooks
+
+**Example:**
+```python
+from telemetry_analyzer import WarehouseReader
+
+reader = WarehouseReader(warehouse_dir="./warehouse")
+sessions = reader.read_sessions(start_date="2024-01-01", end_date="2024-01-31")
+
+# Custom analysis
+avg_duration = sessions['duration_ms'].mean()
+print(f"Average session duration: {avg_duration:.0f}ms")
+```
+
+See `examples/example_warehouse_analysis.py` for more examples.
+
+### Cross-Platform Scheduling
+
+#### Linux/macOS (cron)
+
+**Edit crontab:**
+```bash
+crontab -e
+```
+
+**Add jobs:**
+```bash
+# Daily download at 2 AM
+0 2 * * * cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/daily_download.py >> /var/log/telemetry-daily.log 2>&1
+
+# Weekly report on Monday at 9 AM
+0 9 * * 1 cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/weekly_report.py >> /var/log/telemetry-weekly.log 2>&1
+
+# Monthly report on 1st at 10 AM
+0 10 1 * * cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/monthly_report.py >> /var/log/telemetry-monthly.log 2>&1
+```
+
+**Tips:**
+- Use absolute paths for Python interpreter and scripts
+- Include `cd` to set working directory
+- Redirect output to log files
+- Set environment variables in crontab or use `.env` file
+
+#### Windows (Task Scheduler)
+
+**Via GUI:**
+1. Open Task Scheduler
+2. Click "Create Basic Task"
+3. Name: "Telemetry Daily Download"
+4. Trigger: Daily at 2:00 AM
+5. Action: Start a program
+   - **Program/script:** `C:\path\to\python.exe`
+   - **Arguments:** `C:\path\to\examples\daily_download.py`
+   - **Start in:** `C:\path\to\telemetry-analyzer`
+
+**Via PowerShell:**
+```powershell
+# Daily download
+$action = New-ScheduledTaskAction -Execute "C:\Python\python.exe" `
+    -Argument "C:\telemetry-analyzer\examples\daily_download.py" `
+    -WorkingDirectory "C:\telemetry-analyzer"
+$trigger = New-ScheduledTaskTrigger -Daily -At 2:00AM
+Register-ScheduledTask -TaskName "Telemetry Daily Download" -Action $action -Trigger $trigger
+
+# Weekly report
+$action = New-ScheduledTaskAction -Execute "C:\Python\python.exe" `
+    -Argument "C:\telemetry-analyzer\examples\weekly_report.py" `
+    -WorkingDirectory "C:\telemetry-analyzer"
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9:00AM
+Register-ScheduledTask -TaskName "Telemetry Weekly Report" -Action $action -Trigger $trigger
+```
+
+#### Docker/Kubernetes
+
+**Kubernetes CronJob:**
+```yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: telemetry-daily-download
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: download
+            image: your-registry/telemetry-analyzer:latest
+            command: ["python", "examples/daily_download.py"]
+            env:
+            - name: GOOGLE_CLOUD_PROJECT
+              value: "your-project-id"
+            - name: AGENT_ID
+              value: "your-agent-id"
+            volumeMounts:
+            - name: warehouse
+              mountPath: /data/warehouse
+          volumes:
+          - name: warehouse
+            persistentVolumeClaim:
+              claimName: telemetry-warehouse-pvc
+          restartPolicy: OnFailure
+```
+
+**Docker Compose:**
+```yaml
+version: '3.8'
+services:
+  telemetry-cron:
+    image: your-registry/telemetry-analyzer:latest
+    volumes:
+      - ./warehouse:/data/warehouse
+      - ./reports:/data/reports
+    environment:
+      GOOGLE_CLOUD_PROJECT: your-project-id
+      AGENT_ID: your-agent-id
+    command: >
+      sh -c "
+      echo '0 2 * * * python examples/daily_download.py' > /etc/crontabs/root &&
+      echo '0 9 * * 1 python examples/weekly_report.py' >> /etc/crontabs/root &&
+      echo '0 10 1 * * python examples/monthly_report.py' >> /etc/crontabs/root &&
+      crond -f
+      "
+```
+
+#### GitHub Actions
+
+```yaml
+name: Telemetry Reports
+
+on:
+  schedule:
+    - cron: '0 2 * * *'    # Daily at 2 AM UTC
+    - cron: '0 9 * * 1'    # Weekly on Monday at 9 AM UTC
+    - cron: '0 10 1 * *'   # Monthly on 1st at 10 AM UTC
+
+jobs:
+  daily-download:
+    if: github.event.schedule == '0 2 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install uv && uv sync
+      - name: Run daily download
+        env:
+          GOOGLE_CLOUD_PROJECT: ${{ secrets.GOOGLE_CLOUD_PROJECT }}
+          AGENT_ID: ${{ secrets.AGENT_ID }}
+        run: python examples/daily_download.py
+
+  weekly-report:
+    if: github.event.schedule == '0 9 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install uv && uv sync
+      - name: Run weekly report
+        run: python examples/weekly_report.py
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-report
+          path: reports/
+```
+
+### Optional: Slack Notifications
+
+All scripts support optional Slack notifications via webhooks.
+
+**Setup:**
+1. Create Slack incoming webhook
+2. Set environment variable: `export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."`
+3. Uncomment notification code in scripts
+
+**Example notification code (already in scripts):**
+```python
+def send_alert(message: str):
+    """Send notification to Slack."""
+    import requests
+    webhook_url = os.getenv("SLACK_WEBHOOK_URL")
+    if webhook_url:
+        requests.post(webhook_url, json={"text": message})
+```
+
+### Automation Troubleshooting
+
+#### Script fails with "command not found: uv"
+- Install uv: `pip install uv`
+- Or use full path in cron: `/path/to/venv/bin/uv`
+
+#### "GOOGLE_CLOUD_PROJECT environment variable is required"
+- Create `.env` file with required variables
+- Or set in crontab: `export GOOGLE_CLOUD_PROJECT="your-project"`
+- Or use script wrapper
+
+#### Cron job doesn't run
+- Check cron logs: `grep CRON /var/log/syslog`
+- Use absolute paths for everything
+- Test script manually first
+- Ensure proper file permissions
+
+#### Wrong week/month calculated
+- Python datetime handles all platforms consistently
+- ISO week format: Monday = start of week
+- Previous month calculation handles edge cases (Jan → Dec)
 
 ## Usage Examples
 
@@ -269,23 +600,25 @@ python examples/monthly_report.py
 Fetch and analyze data for a specific date range:
 
 ```bash
-# Download specific week
+# Step 1: Download specific week (reads GOOGLE_CLOUD_PROJECT, AGENT_ID from .env)
 uv run telemetry-analyzer download \
-  --project-id your-project-id \
-  --location us-central1 \
-  --agent-id YOUR_AGENT_ID \
   --start-date 2026-03-01 \
   --end-date 2026-03-07 \
+  --output-dir ./raw_data
+
+# Step 2: Transform to warehouse
+uv run telemetry-analyzer transform \
+  --input-dir ./raw_data \
   --warehouse-dir ./warehouse
 
-# Calculate metrics for that week
+# Step 3: Calculate metrics
 uv run telemetry-analyzer calculate-metrics \
   --warehouse-dir ./warehouse \
   --start-date 2026-03-01 \
   --end-date 2026-03-07 \
   --output metrics-week1.json
 
-# Generate report
+# Step 4: Generate report
 uv run telemetry-analyzer generate-report \
   --metrics metrics-week1.json \
   --warehouse-dir ./warehouse \
@@ -293,6 +626,8 @@ uv run telemetry-analyzer generate-report \
   --end-date 2026-03-07 \
   --output-dir ./reports/week1
 ```
+
+**Note:** Credentials (`GOOGLE_CLOUD_PROJECT`, `AGENT_ID`) come from `.env` - see [Step 0](#step-0-configure-environment-variables)
 
 ### Python API
 

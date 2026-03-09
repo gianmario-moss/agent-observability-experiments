@@ -104,36 +104,49 @@ Run daily at 2 AM (after all sessions from previous day are complete).
 
 ### Script
 
-```bash
-#!/bin/bash
-# /path/to/cron/daily_download.sh
+Use the Python script `examples/daily_download.py`:
 
-set -e
+```python
+#!/usr/bin/env python3
+# examples/daily_download.py
 
-# Calculate yesterday's date
-YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
-
-# Download and store in warehouse
-uv run telemetry-analyzer download \
-    --project-id "${GOOGLE_CLOUD_PROJECT}" \
-    --location "${GOOGLE_CLOUD_LOCATION}" \
-    --agent-id "${AGENT_ID}" \
-    --start-date "${YESTERDAY}" \
-    --end-date "${YESTERDAY}" \
-    --warehouse-dir "${WAREHOUSE_DIR}" \
-    --format "${WAREHOUSE_FORMAT}" \
-    --overwrite \
-    --verbose
+# Cross-platform - works on Windows, macOS, Linux
+python examples/daily_download.py
 ```
 
-### Cron Configuration
+**Required environment variables:**
+- `GOOGLE_CLOUD_PROJECT` - Your GCP project ID
+- `AGENT_ID` - Your ADK agent ID
+- `GOOGLE_CLOUD_LOCATION` (optional, default: `europe-west3`)
+
+**What it does:**
+1. Calculates yesterday's date (cross-platform)
+2. Downloads raw telemetry from Vertex AI
+3. Transforms to warehouse tables
+
+See [`examples/README.md`](../examples/README.md) for complete documentation.
+
+### Cron Configuration (Linux/macOS)
 
 ```bash
 # Edit crontab
 crontab -e
 
 # Add daily job at 2 AM
-0 2 * * * /path/to/cron/daily_download.sh >> /var/log/telemetry/download.log 2>&1
+0 2 * * * cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/daily_download.py >> /var/log/telemetry/download.log 2>&1
+```
+
+### Task Scheduler Configuration (Windows)
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "C:\Python\python.exe" `
+    -Argument "C:\telemetry-analyzer\examples\daily_download.py" `
+    -WorkingDirectory "C:\telemetry-analyzer"
+
+$trigger = New-ScheduledTaskTrigger -Daily -At 2:00AM
+
+Register-ScheduledTask -TaskName "Telemetry Daily Download" `
+    -Action $action -Trigger $trigger
 ```
 
 ### Result
@@ -163,50 +176,47 @@ Run weekly on Monday at 9 AM.
 
 ### Script
 
-```bash
-#!/bin/bash
-# /path/to/cron/weekly_report.sh
+Use the Python script `examples/weekly_report.py`:
 
-set -e
+```python
+#!/usr/bin/env python3
+# examples/weekly_report.py
 
-# Calculate last week's Monday-Sunday
-LAST_MONDAY=$(date -d "last monday -7 days" +%Y-%m-%d)
-LAST_SUNDAY=$(date -d "last monday -1 day" +%Y-%m-%d)
-WEEK_ID=$(date -d "$LAST_MONDAY" +%Y-W%V)
-
-# Create output directory
-WEEK_DIR="${REPORTS_DIR}/${WEEK_ID}"
-mkdir -p "${WEEK_DIR}"
-
-# Calculate metrics over the week
-uv run telemetry-analyzer calculate-metrics \
-    --warehouse-dir "${WAREHOUSE_DIR}" \
-    --start-date "${LAST_MONDAY}" \
-    --end-date "${LAST_SUNDAY}" \
-    --format "${WAREHOUSE_FORMAT}" \
-    --output "${WEEK_DIR}/metrics.json" \
-    --verbose
-
-# Generate report from metrics
-uv run telemetry-analyzer generate-report \
-    --metrics "${WEEK_DIR}/metrics.json" \
-    --warehouse-dir "${WAREHOUSE_DIR}" \
-    --start-date "${LAST_MONDAY}" \
-    --end-date "${LAST_SUNDAY}" \
-    --output-dir "${WEEK_DIR}" \
-    --format both \
-    --verbose
-
-# Optional: Convert notebook to HTML and upload
-jupyter nbconvert --to html "${WEEK_DIR}/analysis_report.ipynb"
-# gsutil cp "${WEEK_DIR}/analysis_report.html" "gs://your-bucket/reports/${WEEK_ID}/"
+# Cross-platform - works on Windows, macOS, Linux
+python examples/weekly_report.py
 ```
 
-### Cron Configuration
+**What it does:**
+1. Calculates last week's Monday-Sunday range (cross-platform, ISO week format)
+2. Aggregates metrics from warehouse
+3. Generates analysis notebook with visualizations
+4. Optionally converts notebook to HTML
+
+**Output:**
+- `reports/YYYY-Www/metrics.json`
+- `reports/YYYY-Www/analysis_report.ipynb`
+- `reports/YYYY-Www/analysis_report.html` (if jupyter installed)
+
+See [`examples/README.md`](../examples/README.md) for complete documentation.
+
+### Cron Configuration (Linux/macOS)
 
 ```bash
 # Run weekly on Monday at 9 AM
-0 9 * * 1 /path/to/cron/weekly_report.sh >> /var/log/telemetry/weekly.log 2>&1
+0 9 * * 1 cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/weekly_report.py >> /var/log/telemetry/weekly.log 2>&1
+```
+
+### Task Scheduler Configuration (Windows)
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "C:\Python\python.exe" `
+    -Argument "C:\telemetry-analyzer\examples\weekly_report.py" `
+    -WorkingDirectory "C:\telemetry-analyzer"
+
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9:00AM
+
+Register-ScheduledTask -TaskName "Telemetry Weekly Report" `
+    -Action $action -Trigger $trigger
 ```
 
 ### Result
@@ -233,64 +243,47 @@ Run on the 1st of each month at 10 AM.
 
 ### Script
 
+Use the Python script `examples/monthly_report.py`:
+
 ```python
 #!/usr/bin/env python3
-# /path/to/cron/monthly_report.py
+# examples/monthly_report.py
 
-import os
-import subprocess
-from datetime import datetime, timedelta
-from pathlib import Path
-
-# Calculate last month's date range
-today = datetime.now()
-first_of_this_month = today.replace(day=1)
-last_of_last_month = first_of_this_month - timedelta(days=1)
-first_of_last_month = last_of_last_month.replace(day=1)
-
-start_date = first_of_last_month.strftime("%Y-%m-%d")
-end_date = last_of_last_month.strftime("%Y-%m-%d")
-month_id = first_of_last_month.strftime("%Y-%m")
-
-# Configuration
-warehouse_dir = os.getenv("WAREHOUSE_DIR", "/data/warehouse")
-reports_dir = os.getenv("REPORTS_DIR", "/data/reports")
-month_dir = f"{reports_dir}/{month_id}"
-os.makedirs(month_dir, exist_ok=True)
-
-# Calculate metrics
-subprocess.run([
-    "uv", "run", "telemetry-analyzer", "calculate-metrics",
-    "--warehouse-dir", warehouse_dir,
-    "--start-date", start_date,
-    "--end-date", end_date,
-    "--output", f"{month_dir}/metrics.json",
-    "--verbose"
-], check=True)
-
-# Generate report
-subprocess.run([
-    "uv", "run", "telemetry-analyzer", "generate-report",
-    "--metrics", f"{month_dir}/metrics.json",
-    "--warehouse-dir", warehouse_dir,
-    "--start-date", start_date,
-    "--end-date", end_date,
-    "--output-dir", month_dir,
-    "--format", "both",
-    "--verbose"
-], check=True)
-
-print(f"✓ Monthly report generated: {month_dir}")
+# Cross-platform - works on Windows, macOS, Linux
+python examples/monthly_report.py
 ```
 
-### Cron Configuration
+**What it does:**
+1. Calculates previous month's date range
+2. Aggregates metrics from warehouse
+3. Generates analysis notebook with visualizations
+4. Optionally converts notebook to HTML
+
+**Output:**
+- `reports/YYYY-MM/metrics.json`
+- `reports/YYYY-MM/analysis_report.ipynb`
+- `reports/YYYY-MM/analysis_report.html` (if jupyter installed)
+
+See [`examples/README.md`](../examples/README.md) for complete documentation.
+
+### Cron Configuration (Linux/macOS)
 
 ```bash
-# Make script executable
-chmod +x /path/to/cron/monthly_report.py
-
 # Run on 1st of each month at 10 AM
-0 10 1 * * /path/to/cron/monthly_report.py >> /var/log/telemetry/monthly.log 2>&1
+0 10 1 * * cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/monthly_report.py >> /var/log/telemetry/monthly.log 2>&1
+```
+
+### Task Scheduler Configuration (Windows)
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "C:\Python\python.exe" `
+    -Argument "C:\telemetry-analyzer\examples\monthly_report.py" `
+    -WorkingDirectory "C:\telemetry-analyzer"
+
+$trigger = New-ScheduledTaskTrigger -Daily -DaysOfMonth 1 -At 10:00AM
+
+Register-ScheduledTask -TaskName "Telemetry Monthly Report" `
+    -Action $action -Trigger $trigger
 ```
 
 ## CI/CD Integration
@@ -298,53 +291,184 @@ chmod +x /path/to/cron/monthly_report.py
 ### GitHub Actions Example
 
 ```yaml
-# .github/workflows/daily-telemetry.yml
-name: Daily Telemetry Download
+# .github/workflows/telemetry-automation.yml
+name: Telemetry Automation
 
 on:
   schedule:
-    - cron: '0 2 * * *'  # 2 AM UTC daily
-  workflow_dispatch:     # Manual trigger
+    # Daily at 2 AM UTC
+    - cron: '0 2 * * *'
+    # Weekly on Monday at 9 AM UTC
+    - cron: '0 9 * * 1'
+    # Monthly on 1st at 10 AM UTC
+    - cron: '0 10 1 * *'
+  workflow_dispatch:  # Manual trigger
 
 jobs:
-  download:
+  daily-download:
+    if: github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install uv
-        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+      - name: Install dependencies
+        run: pip install uv && uv sync
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v1
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
-      - name: Download telemetry data
+      - name: Run daily download
         env:
           GOOGLE_CLOUD_PROJECT: ${{ secrets.GCP_PROJECT }}
           GOOGLE_CLOUD_LOCATION: europe-west3
           AGENT_ID: ${{ secrets.AGENT_ID }}
-        run: |
-          YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
-          uv run telemetry-analyzer download \
-            --project-id "$GOOGLE_CLOUD_PROJECT" \
-            --location "$GOOGLE_CLOUD_LOCATION" \
-            --agent-id "$AGENT_ID" \
-            --start-date "$YESTERDAY" \
-            --end-date "$YESTERDAY" \
-            --warehouse-dir ./warehouse \
-            --overwrite
+        run: python examples/daily_download.py
 
       - name: Upload warehouse to GCS
-        run: |
-          gsutil -m rsync -r ./warehouse gs://your-bucket/warehouse/
+        run: gsutil -m rsync -r ./warehouse gs://your-bucket/warehouse/
+
+  weekly-report:
+    if: github.event.schedule == '0 9 * * 1' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install uv && uv sync
+
+      - name: Run weekly report
+        run: python examples/weekly_report.py
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-report
+          path: reports/
+
+  monthly-report:
+    if: github.event.schedule == '0 10 1 * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install uv && uv sync
+
+      - name: Run monthly report
+        run: python examples/monthly_report.py
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: monthly-report
+          path: reports/
 ```
+
+### Kubernetes CronJob Example
+
+```yaml
+# k8s/telemetry-daily-download.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: telemetry-daily-download
+spec:
+  schedule: "0 2 * * *"  # Daily at 2 AM
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: download
+            image: your-registry/telemetry-analyzer:latest
+            command: ["python", "examples/daily_download.py"]
+            env:
+            - name: GOOGLE_CLOUD_PROJECT
+              value: "your-project-id"
+            - name: AGENT_ID
+              value: "your-agent-id"
+            - name: WAREHOUSE_DIR
+              value: "/data/warehouse"
+            volumeMounts:
+            - name: warehouse
+              mountPath: /data/warehouse
+          volumes:
+          - name: warehouse
+            persistentVolumeClaim:
+              claimName: telemetry-warehouse-pvc
+          restartPolicy: OnFailure
+```
+
+## Cross-Platform Scheduling
+
+All example scripts are written in Python for cross-platform compatibility.
+
+### Linux/macOS (cron)
+
+```bash
+# Edit crontab
+crontab -e
+
+# Add jobs
+0 2 * * * cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/daily_download.py >> /var/log/telemetry/download.log 2>&1
+0 9 * * 1 cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/weekly_report.py >> /var/log/telemetry/weekly.log 2>&1
+0 10 1 * * cd /path/to/telemetry-analyzer && /path/to/venv/bin/python examples/monthly_report.py >> /var/log/telemetry/monthly.log 2>&1
+```
+
+**Tips:**
+- Use absolute paths for Python interpreter and scripts
+- Include `cd` to set working directory
+- Redirect output to log files
+- Set environment variables in crontab or use `.env` file
+
+### Windows (Task Scheduler)
+
+**Via GUI:**
+1. Open Task Scheduler
+2. Create Basic Task
+3. Set trigger (daily/weekly/monthly)
+4. Action: Start a program
+   - Program: `C:\Python\python.exe`
+   - Arguments: `C:\path\to\examples\daily_download.py`
+   - Start in: `C:\path\to\telemetry-analyzer`
+
+**Via PowerShell:**
+```powershell
+# Daily download
+$action = New-ScheduledTaskAction -Execute "C:\Python\python.exe" `
+    -Argument "C:\telemetry-analyzer\examples\daily_download.py" `
+    -WorkingDirectory "C:\telemetry-analyzer"
+$trigger = New-ScheduledTaskTrigger -Daily -At 2:00AM
+Register-ScheduledTask -TaskName "Telemetry Daily Download" -Action $action -Trigger $trigger
+
+# Weekly report
+$action = New-ScheduledTaskAction -Execute "C:\Python\python.exe" `
+    -Argument "C:\telemetry-analyzer\examples\weekly_report.py" `
+    -WorkingDirectory "C:\telemetry-analyzer"
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9:00AM
+Register-ScheduledTask -TaskName "Telemetry Weekly Report" -Action $action -Trigger $trigger
+```
+
+### Docker/Kubernetes
+
+See [CI/CD Integration](#cicd-integration) section above for Kubernetes CronJob examples.
 
 ## Monitoring and Alerting
 
@@ -365,18 +489,20 @@ tail -f /var/log/telemetry/monthly.log
 
 ### Slack Notifications
 
-Add to your scripts:
+All example Python scripts include optional Slack notification support. To enable:
 
-```bash
-# On success
-curl -X POST "$SLACK_WEBHOOK_URL" \
-    -H 'Content-Type: application/json' \
-    -d "{\"text\": \"✓ Telemetry download completed for $DATE\"}"
+1. Create a Slack incoming webhook
+2. Set environment variable: `export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."`
+3. Uncomment notification code in the scripts
 
-# On failure
-curl -X POST "$SLACK_WEBHOOK_URL" \
-    -H 'Content-Type: application/json' \
-    -d "{\"text\": \"✗ Telemetry download FAILED for $DATE\"}"
+**Example notification code (already in scripts):**
+```python
+def send_alert(message: str):
+    """Send notification to Slack."""
+    import requests
+    webhook_url = os.getenv("SLACK_WEBHOOK_URL")
+    if webhook_url:
+        requests.post(webhook_url, json={"text": message})
 ```
 
 ## Best Practices

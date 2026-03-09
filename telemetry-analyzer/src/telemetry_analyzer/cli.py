@@ -1,12 +1,17 @@
 """Command-line interface for telemetry analysis."""
 
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Any, Optional
 
 import click
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 from .client.vertex_ai import VertexAIClient
 from .config import AnalysisConfig
@@ -163,17 +168,17 @@ def cli():
 
 
 @cli.command()
-@click.option("--project-id", required=True, help="GCP project ID")
-@click.option("--location", default="europe-west3", help="GCP location")
-@click.option("--agent-id", required=True, help="Reasoning Engine ID")
+@click.option("--project-id", default=lambda: os.getenv("GOOGLE_CLOUD_PROJECT"), help="GCP project ID (or set GOOGLE_CLOUD_PROJECT env var)")
+@click.option("--location", default=lambda: os.getenv("GOOGLE_CLOUD_LOCATION", "europe-west3"), help="GCP location (or set GOOGLE_CLOUD_LOCATION env var)")
+@click.option("--agent-id", default=lambda: os.getenv("AGENT_ID"), help="Reasoning Engine ID (or set AGENT_ID env var)")
 @click.option("--start-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="Start date (YYYY-MM-DD)")
 @click.option("--end-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="End date (YYYY-MM-DD)")
 @click.option("--output-dir", type=click.Path(), default="./raw_data", help="Output directory for raw JSON files")
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
 def download(
-    project_id: str,
+    project_id: Optional[str],
     location: str,
-    agent_id: str,
+    agent_id: Optional[str],
     start_date: datetime,
     end_date: datetime,
     output_dir: str,
@@ -201,6 +206,16 @@ def download(
       ├── 2026-03-03.json
       └── 2026-03-04.json
     """
+    # Validate required parameters
+    if not project_id:
+        raise click.UsageError(
+            "Missing --project-id. Either provide it as a CLI argument or set GOOGLE_CLOUD_PROJECT environment variable."
+        )
+    if not agent_id:
+        raise click.UsageError(
+            "Missing --agent-id. Either provide it as a CLI argument or set AGENT_ID environment variable."
+        )
+
     try:
         click.echo("=" * 60)
         click.echo("EXTRACT: Downloading raw data from Vertex AI")

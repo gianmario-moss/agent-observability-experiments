@@ -47,11 +47,11 @@ Thumbs.db
 htmlcov/
 .tox/
 
-# Analysis outputs
-warehouse/
-reports/
-output/
-analysis_output/
+# Analysis outputs (root level only)
+/warehouse/
+/reports/
+/output/
+/analysis_output/
 *.ipynb_checkpoints/
 
 # Logs

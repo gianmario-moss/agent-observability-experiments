@@ -52,10 +52,11 @@ htmlcov/
 # Logs
 *.log
 
-# Analysis outputs
+# Analysis outputs (but not Python src/ directories)
 analysis_output/
 test_output/
-warehouse/
+/warehouse/
+telemetry-analyzer/warehouse/
 *.ipynb
 !docs/**/*.ipynb
 

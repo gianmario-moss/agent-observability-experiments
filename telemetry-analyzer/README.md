@@ -106,10 +106,12 @@ raw_data/
 Transform the raw JSON files into a date-partitioned warehouse:
 
 ```bash
-# Transform to warehouse (specify local paths in CLI)
+# Transform to warehouse (specify date range and local paths)
 uv run telemetry-analyzer transform \
   --input-dir ./raw_data \
   --warehouse-dir ./warehouse \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04 \
   --format csv
 ```
 
@@ -127,6 +129,39 @@ warehouse/
 ```
 
 **Available formats:** csv (default), jsonl, parquet
+
+**Date filtering:** The transform command now requires `--start-date` and `--end-date` to explicitly control which files are processed. This enables:
+- **Incremental processing**: Only transform new data (e.g., yesterday's files)
+- **Selective updates**: Re-process specific date ranges without touching others
+- **Explicit control**: Prevents accidental full warehouse rebuilds
+
+**Date filtering examples:**
+```bash
+# Process only today's data (incremental)
+uv run telemetry-analyzer transform \
+  --input-dir ./raw_data \
+  --warehouse-dir ./warehouse \
+  --start-date 2026-03-08 \
+  --end-date 2026-03-08 \
+  --format csv
+
+# Process a specific week
+uv run telemetry-analyzer transform \
+  --input-dir ./raw_data \
+  --warehouse-dir ./warehouse \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-07 \
+  --format csv
+
+# See which files are filtered (verbose mode)
+uv run telemetry-analyzer transform \
+  --input-dir ./raw_data \
+  --warehouse-dir ./warehouse \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04 \
+  --format csv \
+  --verbose
+```
 
 ### Step 3: Transform - Calculate Metrics from Warehouse
 
@@ -609,7 +644,9 @@ uv run telemetry-analyzer download \
 # Step 2: Transform to warehouse
 uv run telemetry-analyzer transform \
   --input-dir ./raw_data \
-  --warehouse-dir ./warehouse
+  --warehouse-dir ./warehouse \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-07
 
 # Step 3: Calculate metrics
 uv run telemetry-analyzer calculate-metrics \
@@ -730,16 +767,26 @@ LOAD: Transform raw JSON to warehouse fact tables.
 uv run telemetry-analyzer transform \
   --input-dir ./raw_data \
   --warehouse-dir ./warehouse \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04 \
   --format csv
 ```
 
 **Options:**
 - `--input-dir`: (Required) Input directory with raw JSON files
 - `--warehouse-dir`: Warehouse directory (default: ./warehouse)
+- `--start-date`: (Required) Start date (YYYY-MM-DD) - process files from this date onwards
+- `--end-date`: (Required) End date (YYYY-MM-DD) - process files up to this date
 - `--format`: Warehouse format: csv, jsonl, parquet (default: csv)
 - `--category`: Filter by session categories (can specify multiple)
 - `--overwrite`: Overwrite existing date partitions (default: append with deduplication)
 - `--verbose, -v`: Enable verbose logging
+
+**Date filtering:**
+The transform command filters JSON files by parsing dates from filenames (e.g., `2026-03-01.json`). Only files within the specified date range are processed. This enables:
+- **Incremental processing**: `--start-date 2026-03-08 --end-date 2026-03-08` (process only today)
+- **Selective reprocessing**: `--start-date 2026-03-01 --end-date 2026-03-07` (re-process specific week)
+- **Explicit control**: Required dates prevent accidental processing of wrong data
 
 ### Command: calculate-metrics
 

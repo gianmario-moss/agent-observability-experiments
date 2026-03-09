@@ -1,6 +1,6 @@
 """Vertex AI REST API client for fetching sessions and events."""
 
-import sys
+import logging
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
@@ -11,6 +11,8 @@ from tqdm import tqdm
 
 from ..models.event import Event, FunctionCall
 from ..models.session import Session, SessionCategory
+
+logger = logging.getLogger(__name__)
 
 
 class VertexAIClient:
@@ -53,8 +55,11 @@ class VertexAIClient:
         # Get credentials
         self.credentials, _ = default()
 
+        # Set logger level based on verbose flag
         if self.verbose:
-            print(f"Initialized VertexAIClient for: {self.parent}")
+            logger.setLevel(logging.DEBUG)
+
+        logger.info(f"Initialized VertexAIClient for: {self.parent}")
 
     def _get_access_token(self) -> str:
         """Get access token for API authentication.
@@ -83,13 +88,11 @@ class VertexAIClient:
             "Content-Type": "application/json",
         }
 
-        if self.verbose:
-            print(f"Making request to: {url}")
+        logger.debug(f"Making request to: {url}")
 
         response = requests.get(url, headers=headers)
 
-        if self.verbose:
-            print(f"Response status: {response.status_code}")
+        logger.debug(f"Response status: {response.status_code}")
 
         response.raise_for_status()
         return response.json()
@@ -172,8 +175,7 @@ class VertexAIClient:
         Raises:
             requests.HTTPError: If API call fails
         """
-        if self.verbose:
-            print(f"\nListing sessions for reasoning engine: {self.agent_id}")
+        logger.info(f"Listing sessions for reasoning engine: {self.agent_id}")
 
         url = f"{self.base_url}/{self.parent}/sessions"
 
@@ -181,32 +183,19 @@ class VertexAIClient:
             response = self._make_request(url)
             sessions = response.get("sessions", [])
 
-            if self.verbose:
-                print(f"Total sessions found: {len(sessions)}")
+            logger.info(f"Total sessions found: {len(sessions)}")
 
             return sessions
 
         except requests.exceptions.HTTPError as e:
             if e.response.status_code == 404:
-                print(
-                    "Warning: Sessions endpoint not found. The API may not be available yet.",
-                    file=sys.stderr,
-                )
-                print(f"Endpoint: {url}", file=sys.stderr)
+                logger.error("Warning: Sessions endpoint not found. The API may not be available yet.")
+                logger.error(f"Endpoint: {url}")
             elif e.response.status_code == 403:
-                print(
-                    "Warning: Permission denied. Check IAM roles for this account.",
-                    file=sys.stderr,
-                )
-                print(
-                    "Required role: roles/aiplatform.user or roles/aiplatform.admin",
-                    file=sys.stderr,
-                )
+                logger.error("Warning: Permission denied. Check IAM roles for this account.")
+                logger.error("Required role: roles/aiplatform.user or roles/aiplatform.admin")
             else:
-                print(
-                    f"HTTP Error {e.response.status_code}: {e.response.text}",
-                    file=sys.stderr,
-                )
+                logger.error(f"HTTP Error {e.response.status_code}: {e.response.text}")
             raise
 
     def _get_session_events(self, session_name: str) -> List[Event]:
@@ -224,18 +213,15 @@ class VertexAIClient:
             response = self._make_request(url)
             raw_events = response.get("sessionEvents", response.get("events", []))
 
-            if self.verbose:
-                print(f"  Found {len(raw_events)} events")
+            logger.debug(f"  Found {len(raw_events)} events")
 
             return [self._parse_event(event) for event in raw_events]
 
         except requests.exceptions.HTTPError:
-            if self.verbose:
-                print(f"  Could not get events for session", file=sys.stderr)
+            logger.warning(f"  Could not get events for session")
             return []
         except Exception as e:
-            if self.verbose:
-                print(f"  Error parsing events: {e}", file=sys.stderr)
+            logger.warning(f"  Error parsing events: {e}")
             return []
 
     def fetch_sessions(
@@ -254,10 +240,9 @@ class VertexAIClient:
         Returns:
             List of Session objects with events populated
         """
-        if self.verbose:
-            print("\n" + "=" * 60)
-            print("FETCHING SESSION DATA")
-            print("=" * 60)
+        logger.info("=" * 60)
+        logger.info("FETCHING SESSION DATA")
+        logger.info("=" * 60)
 
         # Fetch all sessions
         raw_sessions = self._list_all_sessions()
@@ -270,8 +255,7 @@ class VertexAIClient:
         )
 
         for i, raw_session in enumerate(iterator, 1):
-            if self.verbose:
-                print(f"\n[{i}/{len(raw_sessions)}] Processing: {raw_session.get('name')}")
+            logger.info(f"[{i}/{len(raw_sessions)}] Processing: {raw_session.get('name')}")
 
             # Parse basic session info
             session_name = raw_session.get("name", "")
@@ -309,14 +293,12 @@ class VertexAIClient:
                     events = self._get_session_events(session_name)
                     session.events = events
                 except Exception as e:
-                    if self.verbose:
-                        print(f"  Warning: Could not fetch events: {e}", file=sys.stderr)
+                    logger.warning(f"  Warning: Could not fetch events: {e}")
 
             sessions.append(session)
 
-        if self.verbose:
-            print("\n" + "=" * 60)
-            print(f"FETCH COMPLETE - {len(sessions)} sessions retrieved")
-            print("=" * 60)
+        logger.info("=" * 60)
+        logger.info(f"FETCH COMPLETE - {len(sessions)} sessions retrieved")
+        logger.info("=" * 60)
 
         return sessions

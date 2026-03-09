@@ -1,8 +1,9 @@
 """Vertex AI REST API client for fetching sessions and events."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlencode
 
 import requests
 from google.auth import default
@@ -166,8 +167,54 @@ class VertexAIClient:
             invocation_id=raw_event.get("invocationId"),
         )
 
-    def _list_all_sessions(self) -> List[Dict[str, Any]]:
-        """List all sessions for the reasoning engine.
+    def _build_date_filter(
+        self,
+        start_date: Optional[datetime] = None,
+        end_date: Optional[datetime] = None,
+    ) -> str:
+        """Build filter expression for date range.
+
+        Args:
+            start_date: Optional start date
+            end_date: Optional end date
+
+        Returns:
+            Filter expression string or empty string
+        """
+        if not start_date and not end_date:
+            return ""
+
+        filters = []
+
+        if start_date:
+            # Convert to ISO 8601 with timezone
+            start_iso = start_date.isoformat()
+            if not start_date.tzinfo:
+                start_iso += "Z"
+            filters.append(f'createTime>="{start_iso}"')
+
+        if end_date:
+            # Add 1 day to include the entire end date
+            end_date_inclusive = end_date + timedelta(days=1)
+            end_iso = end_date_inclusive.isoformat()
+            if not end_date_inclusive.tzinfo:
+                end_iso += "Z"
+            filters.append(f'createTime<"{end_iso}"')
+
+        return " AND ".join(filters)
+
+    def _list_all_sessions(
+        self,
+        filter_expr: Optional[str] = None,
+        order_by: Optional[str] = None,
+        page_size: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """List sessions for the reasoning engine with optional filtering.
+
+        Args:
+            filter_expr: Optional filter expression
+            order_by: Optional order by clause
+            page_size: Page size for pagination (default 100)
 
         Returns:
             List of raw session objects
@@ -177,15 +224,54 @@ class VertexAIClient:
         """
         logger.info(f"Listing sessions for reasoning engine: {self.agent_id}")
 
+        # Build base URL
         url = f"{self.base_url}/{self.parent}/sessions"
 
+        # Build query parameters
+        params = {}
+
+        if filter_expr:
+            params["filter"] = filter_expr
+            logger.info(f"Applying server-side filter: {filter_expr}")
+
+        if order_by:
+            params["orderBy"] = order_by
+
+        params["pageSize"] = page_size
+
+        # Fetch with pagination
+        all_sessions = []
+        page_token = None
+        page_num = 1
+
         try:
-            response = self._make_request(url)
-            sessions = response.get("sessions", [])
+            while True:
+                if page_token:
+                    params["pageToken"] = page_token
 
-            logger.info(f"Total sessions found: {len(sessions)}")
+                # Build URL with query parameters
+                if params:
+                    query_string = urlencode(params)
+                    request_url = f"{url}?{query_string}"
+                else:
+                    request_url = url
 
-            return sessions
+                logger.debug(f"Fetching page {page_num}...")
+                response = self._make_request(request_url)
+                sessions = response.get("sessions", [])
+                all_sessions.extend(sessions)
+
+                logger.debug(f"Page {page_num}: {len(sessions)} sessions (total: {len(all_sessions)})")
+
+                # Check for next page
+                page_token = response.get("nextPageToken")
+                if not page_token:
+                    break
+
+                page_num += 1
+
+            logger.info(f"Total sessions found: {len(all_sessions)}")
+            return all_sessions
 
         except requests.exceptions.HTTPError as e:
             if e.response.status_code == 404:
@@ -230,11 +316,11 @@ class VertexAIClient:
         end_date: Optional[datetime] = None,
         include_events: bool = True,
     ) -> List[Session]:
-        """Fetch sessions from Vertex AI.
+        """Fetch sessions from Vertex AI with server-side date filtering.
 
         Args:
-            start_date: Optional start date filter (not yet supported by API)
-            end_date: Optional end date filter (not yet supported by API)
+            start_date: Optional start date filter (applied server-side)
+            end_date: Optional end date filter (applied server-side)
             include_events: Whether to fetch events for each session
 
         Returns:
@@ -244,8 +330,14 @@ class VertexAIClient:
         logger.info("FETCHING SESSION DATA")
         logger.info("=" * 60)
 
-        # Fetch all sessions
-        raw_sessions = self._list_all_sessions()
+        # Build filter expression
+        filter_expr = self._build_date_filter(start_date, end_date)
+
+        # Fetch sessions with filtering
+        raw_sessions = self._list_all_sessions(
+            filter_expr=filter_expr,
+            order_by="createTime desc",
+        )
 
         sessions = []
         iterator = (

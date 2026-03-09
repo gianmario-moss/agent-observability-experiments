@@ -1,4 +1,4 @@
-# TEAM_REPORT Implementation Plan
+# FULL REPORT Implementation Plan
 
 **Date:** 2026-03-06
 **Status:** Ready for Implementation
@@ -1895,9 +1895,9 @@ def segment_users(warehouse_dir, start_date, end_date, output):
 
 **Estimated Lines:** +200
 
-#### 7.2 Update docs/QUICKSTART.md
+#### 7.2 Update README.md
 
-**File:** `docs/QUICKSTART.md`
+**File:** `README.md`
 
 **Add Section:**
 ```markdown
@@ -1925,7 +1925,7 @@ uv run telemetry-analyzer generate-team-report \
 ### Deliverables
 
 - [ ] Updated cli.py (+200 lines)
-- [ ] Updated docs/QUICKSTART.md (+50 lines)
+- [ ] Updated README.md (+50 lines)
 - [ ] Example usage documented
 - [ ] CLI help text complete
 
@@ -2096,7 +2096,7 @@ if __name__ == "__main__":
 
 ### Phase 7: CLI Integration
 - [ ] Update cli.py (+200 lines)
-- [ ] Update docs/QUICKSTART.md (+50 lines)
+- [ ] Update README.md (+50 lines)
 - [ ] All commands documented
 
 ### Phase 8: Testing & Validation

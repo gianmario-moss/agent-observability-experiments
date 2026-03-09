@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Incremental data append with automatic deduplication
 - Python API for custom analysis
 - Comprehensive test suite
-- Documentation: README, QUICKSTART, AUTOMATION guide
+- Documentation: Comprehensive README with Quick Start guide, AUTOMATION guide
 
 ### Changed
 - **CLI Command Name**: `telemetry-analyze` → `telemetry-analyzer` (matches package name)

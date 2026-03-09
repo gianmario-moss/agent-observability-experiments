@@ -20,7 +20,7 @@ Comprehensive telemetry analysis toolkit for Google Vertex AI agents with **loca
 cd telemetry-analyzer
 
 # Run directly with uv (auto-installs dependencies)
-uv run telemetry-analyze --help
+uv run telemetry-analyzer --help
 ```
 
 ### Using pip
@@ -33,95 +33,177 @@ pip install -e .
 pip install -e ".[dev,parquet]"
 ```
 
-## Quick Start
+## Prerequisites
 
-### 1. Configure Environment
+- Python 3.9+
+- [uv](https://github.com/astral-sh/uv) package manager (recommended) or pip
+- Google Cloud account with Vertex AI access
+- `gcloud` CLI authenticated
 
-Create a `.env` file or set environment variables:
+## Authentication Setup
 
 ```bash
-GOOGLE_CLOUD_PROJECT=your-project-id
-GOOGLE_CLOUD_LOCATION=us-central1
-AGENT_ID=your-agent-id
+# Authenticate with Google Cloud
+gcloud auth application-default login
+
+# Set your project
+gcloud config set project YOUR_PROJECT_ID
+
+# Verify authentication
+gcloud auth application-default print-access-token
 ```
 
-### 2. Download Data into Date-Partitioned Warehouse
+## Quick Start
 
-Download sessions and store directly in date-partitioned warehouse:
+The telemetry analyzer follows an **ELT (Extract-Load-Transform)** pipeline:
+- **Extract (download)**: Fetch raw data from Vertex AI → JSON files
+- **Load (transform)**: Load JSON → Warehouse fact tables
+- **Transform (calculate-metrics)**: Warehouse → Aggregated metrics
+- **Report (generate-report)**: Metrics → Analysis reports
+
+### Step 1: Extract - Download Raw Data from Vertex AI
+
+Download sessions from Vertex AI and save to JSON files:
 
 ```bash
 uv run telemetry-analyzer download \
-  --project-id your-project-id \
+  --project-id YOUR_PROJECT_ID \
   --location us-central1 \
   --agent-id YOUR_AGENT_ID \
   --start-date 2026-03-01 \
-  --end-date 2026-03-07 \
+  --end-date 2026-03-04 \
+  --output-dir ./raw_data
+```
+
+This creates:
+```
+raw_data/
+├── 2026-03-01.json
+├── 2026-03-02.json
+├── 2026-03-03.json
+└── 2026-03-04.json
+```
+
+### Step 2: Load - Transform Raw JSON to Warehouse Tables
+
+Transform the raw JSON files into a date-partitioned warehouse:
+
+```bash
+uv run telemetry-analyzer transform \
+  --input-dir ./raw_data \
   --warehouse-dir ./warehouse \
   --format csv
 ```
 
-This creates date-partitioned storage:
-
+This creates date-partitioned warehouse:
 ```
 warehouse/
 ├── 2026-03-01/
-│   ├── fact_sessions.csv        # One row per session
-│   ├── fact_events.csv          # One row per event
-│   ├── fact_tool_calls.csv      # One row per tool call
-│   ├── fact_hourly_metrics.csv  # Aggregated by hour
-│   └── sessions.json.gz         # Original Session objects
+│   ├── fact_sessions.csv
+│   ├── fact_events.csv
+│   ├── fact_tool_calls.csv
+│   └── sessions.json.gz
 ├── 2026-03-02/
 ├── 2026-03-03/
-└── ...
+└── 2026-03-04/
 ```
 
-### 3. Calculate Metrics Over Date Range
+**Available formats:** csv (default), jsonl, parquet
 
-Calculate metrics by aggregating over any date range in the warehouse:
+### Step 3: Transform - Calculate Metrics from Warehouse
+
+Calculate metrics by aggregating warehouse data (no API calls required):
 
 ```bash
 uv run telemetry-analyzer calculate-metrics \
   --warehouse-dir ./warehouse \
   --start-date 2026-03-01 \
-  --end-date 2026-03-07 \
+  --end-date 2026-03-04 \
   --output metrics.json
 ```
 
-### 4. Generate Report from Metrics
+**Note:** Once data is in the warehouse, you can calculate metrics for any date range without re-fetching from the API.
 
-Generate report directly from metrics file (1:1 mapping):
+### Step 4: Generate Report from Metrics
+
+Generate analysis report from the metrics file:
 
 ```bash
 uv run telemetry-analyzer generate-report \
   --metrics metrics.json \
   --warehouse-dir ./warehouse \
   --start-date 2026-03-01 \
-  --end-date 2026-03-07 \
+  --end-date 2026-03-04 \
   --output-dir ./reports
 ```
 
+**Output:**
+- `reports/analysis_report.html` - Interactive HTML report
+- `reports/analysis_report.md` - Markdown summary
+- `reports/analysis_report.ipynb` - Jupyter notebook (if format includes notebook)
+
+## Troubleshooting
+
+### Authentication Issues
+
+```bash
+# Verify authentication
+gcloud auth application-default print-access-token
+
+# Re-authenticate if needed
+gcloud auth application-default login
+```
+
+### No Data Returned
+
+- Check that the agent ID is correct
+- Verify the date range contains data
+- Confirm project ID and location match your agent deployment
+- Check that your agent has been active during the date range
+
+### Permission Denied
+
+Ensure your account has these Vertex AI permissions:
+- `aiplatform.reasoningEngines.query`
+- `aiplatform.sessions.list`
+- `aiplatform.sessions.get`
+
+### Empty Warehouse
+
+If the transform step creates empty files, verify:
+- Raw JSON files contain valid session data
+- Category filters (if used) match your session categories
+- Sessions pass minimum duration filters (default: no filter)
+
 ## Automation Patterns
+
+All automation examples use Python for cross-platform compatibility (Windows, macOS, Linux).
+
+See [`examples/README.md`](examples/README.md) for complete documentation including:
+- Environment variables and configuration
+- Cross-platform scheduling (cron, Task Scheduler, Kubernetes)
+- Optional notifications (Slack, email)
+- Troubleshooting guide
 
 ### Daily Download Job
 
 Download yesterday's data every day and store in warehouse:
 
 ```bash
-# examples/daily_download.sh
-# Cron: 0 2 * * * /path/to/daily_download.sh
+# examples/daily_download.py
+# Cron: 0 2 * * * /path/to/venv/bin/python /path/to/examples/daily_download.py
 
-YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
-
-uv run telemetry-analyzer download \
-  --project-id your-project-id \
-  --location us-central1 \
-  --agent-id YOUR_AGENT_ID \
-  --start-date $YESTERDAY \
-  --end-date $YESTERDAY \
-  --warehouse-dir /data/warehouse \
-  --format csv \
-  --overwrite  # Overwrite if re-running for same date
+python examples/daily_download.py
 ```
+
+**What it does:**
+1. Calculates yesterday's date (cross-platform)
+2. Downloads raw telemetry from Vertex AI
+3. Transforms to warehouse tables
+
+**Required environment variables:**
+- `GOOGLE_CLOUD_PROJECT` - Your GCP project ID
+- `AGENT_ID` - Your ADK agent ID
 
 **Result:** Each day, a new directory is created in the warehouse:
 - `warehouse/2026-03-01/` (Monday)
@@ -134,32 +216,26 @@ uv run telemetry-analyzer download \
 Calculate metrics and generate report for the past week:
 
 ```bash
-# examples/weekly_report.sh
-# Cron: 0 9 * * 1 /path/to/weekly_report.sh  # Monday 9 AM
+# examples/weekly_report.py
+# Cron: 0 9 * * 1 /path/to/venv/bin/python /path/to/examples/weekly_report.py
 
-LAST_MONDAY=$(date -d "last monday -7 days" +%Y-%m-%d)
-LAST_SUNDAY=$(date -d "last monday -1 day" +%Y-%m-%d)
-
-# Calculate metrics over the week
-uv run telemetry-analyzer calculate-metrics \
-  --warehouse-dir /data/warehouse \
-  --start-date $LAST_MONDAY \
-  --end-date $LAST_SUNDAY \
-  --output /data/reports/week-$(date +%V)/metrics.json
-
-# Generate report from metrics
-uv run telemetry-analyzer generate-report \
-  --metrics /data/reports/week-$(date +%V)/metrics.json \
-  --warehouse-dir /data/warehouse \
-  --start-date $LAST_MONDAY \
-  --end-date $LAST_SUNDAY \
-  --output-dir /data/reports/week-$(date +%V)
+python examples/weekly_report.py
 ```
 
+**What it does:**
+1. Calculates last week's Monday-Sunday range (cross-platform)
+2. Aggregates metrics from warehouse
+3. Generates analysis notebook with visualizations
+
 **Result:** Weekly reports aggregate all daily data:
-- Week 1: Aggregates `warehouse/2026-02-24/` through `warehouse/2026-03-01/`
-- Week 2: Aggregates `warehouse/2026-03-02/` through `warehouse/2026-03-08/`
+- Week 2026-W09: Aggregates `warehouse/2026-02-24/` through `warehouse/2026-03-01/`
+- Week 2026-W10: Aggregates `warehouse/2026-03-02/` through `warehouse/2026-03-08/`
 - ...
+
+**Output:**
+- `reports/YYYY-Www/metrics.json`
+- `reports/YYYY-Www/analysis_report.ipynb`
+- `reports/YYYY-Www/analysis_report.html` (if jupyter installed)
 
 ### Monthly Reporting Job
 
@@ -167,15 +243,24 @@ Generate comprehensive monthly report:
 
 ```bash
 # examples/monthly_report.py
-# Cron: 0 10 1 * * /path/to/monthly_report.py  # 1st of month, 10 AM
+# Cron: 0 10 1 * * /path/to/venv/bin/python /path/to/examples/monthly_report.py
 
-# Calculates last month's date range and generates report
 python examples/monthly_report.py
 ```
+
+**What it does:**
+1. Calculates previous month's date range
+2. Aggregates metrics from warehouse
+3. Generates analysis notebook with visualizations
 
 **Result:** Monthly reports aggregate entire month of daily data:
 - Month 2026-02: Aggregates all days from `2026-02-01/` to `2026-02-29/`
 - Month 2026-03: Aggregates all days from `2026-03-01/` to `2026-03-31/`
+
+**Output:**
+- `reports/YYYY-MM/metrics.json`
+- `reports/YYYY-MM/analysis_report.ipynb`
+- `reports/YYYY-MM/analysis_report.html` (if jupyter installed)
 
 ## Usage Examples
 
@@ -277,14 +362,11 @@ uv run telemetry-analyzer calculate-metrics --help
 
 # Generate analysis report
 uv run telemetry-analyzer generate-report --help
-
-# Run full pipeline (all-in-one)
-uv run telemetry-analyzer analyze --help
 ```
 
 ### Command: download
 
-Download sessions from Vertex AI and save to JSON.
+EXTRACT: Download raw session data from Vertex AI.
 
 ```bash
 uv run telemetry-analyzer download \
@@ -293,41 +375,40 @@ uv run telemetry-analyzer download \
   --agent-id AGENT_ID \
   --start-date YYYY-MM-DD \
   --end-date YYYY-MM-DD \
-  --output sessions.json
+  --output-dir ./raw_data
 ```
 
 **Options:**
 - `--project-id`: (Required) Google Cloud project ID
-- `--location`: (Required) GCP location (e.g., us-central1)
+- `--location`: GCP location (default: europe-west3)
 - `--agent-id`: (Required) Vertex AI agent ID
 - `--start-date`: (Required) Start date (YYYY-MM-DD)
 - `--end-date`: (Required) End date (YYYY-MM-DD)
-- `--output`: Output JSON file (default: sessions.json)
+- `--output-dir`: Output directory for raw JSON files (default: ./raw_data)
 - `--verbose, -v`: Enable verbose logging
 
 ### Command: transform
 
-Transform sessions to date-partitioned warehouse format.
+LOAD: Transform raw JSON to warehouse fact tables.
 
 ```bash
 uv run telemetry-analyzer transform \
-  --input sessions.json \
+  --input-dir ./raw_data \
   --warehouse-dir ./warehouse \
-  --format csv \
-  --append
+  --format csv
 ```
 
 **Options:**
-- `--input`: (Required) Input sessions JSON file
-- `--warehouse-dir`: (Required) Warehouse directory
+- `--input-dir`: (Required) Input directory with raw JSON files
+- `--warehouse-dir`: Warehouse directory (default: ./warehouse)
 - `--format`: Warehouse format: csv, jsonl, parquet (default: csv)
-- `--category`: Filter by category (can specify multiple)
-- `--append`: Append to existing warehouse (deduplicates)
+- `--category`: Filter by session categories (can specify multiple)
+- `--overwrite`: Overwrite existing date partitions (default: append with deduplication)
 - `--verbose, -v`: Enable verbose logging
 
 ### Command: calculate-metrics
 
-Calculate metrics from warehouse data (no API calls).
+TRANSFORM: Calculate metrics from warehouse data (no API calls).
 
 ```bash
 uv run telemetry-analyzer calculate-metrics \
@@ -369,44 +450,6 @@ uv run telemetry-analyzer generate-report \
 - `--end-date`: End date (YYYY-MM-DD)
 - `--output-dir`: Output directory (default: ./reports)
 - `--format`: Report format: notebook, html, both (default: both)
-- `--verbose, -v`: Enable verbose logging
-
-### Command: analyze
-
-Run complete pipeline (all-in-one).
-
-```bash
-# Fetch from API and analyze
-uv run telemetry-analyzer analyze \
-  --project-id PROJECT_ID \
-  --location LOCATION \
-  --agent-id AGENT_ID \
-  --start-date YYYY-MM-DD \
-  --end-date YYYY-MM-DD \
-  --warehouse-dir ./warehouse \
-  --output-dir ./reports
-
-# Analyze from warehouse (no API calls)
-uv run telemetry-analyzer analyze \
-  --use-warehouse \
-  --warehouse-dir ./warehouse \
-  --start-date YYYY-MM-DD \
-  --end-date YYYY-MM-DD \
-  --output-dir ./reports
-```
-
-**Options:**
-- `--project-id`: Google Cloud project ID (required if not --use-warehouse)
-- `--location`: GCP location (required if not --use-warehouse)
-- `--agent-id`: Vertex AI agent ID (required if not --use-warehouse)
-- `--start-date`: (Required) Start date (YYYY-MM-DD)
-- `--end-date`: (Required) End date (YYYY-MM-DD)
-- `--warehouse-dir`: Warehouse directory
-- `--use-warehouse`: Analyze from warehouse only (skip API)
-- `--warehouse-format`: Warehouse format (default: csv)
-- `--output-dir`: Output directory (default: ./analysis_output)
-- `--category`: Session categories (default: slack)
-- `--no-usage/--no-performance/--no-quality/--no-content`: Skip metrics
 - `--verbose, -v`: Enable verbose logging
 
 ## Architecture

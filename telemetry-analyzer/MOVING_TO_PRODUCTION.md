@@ -9,7 +9,7 @@ This document explains how to move the standalone `telemetry-analyzer` package t
 The telemetry-analyzer package is:
 - Self-contained with no dependencies on parent project
 - Fully tested and working
-- Documented with README, QUICKSTART, and examples
+- Documented with comprehensive README (including Quick Start) and examples
 - Configured for both uv and pip
 - Ready to be moved to any location
 
@@ -299,11 +299,10 @@ rm -rf tests/test_warehouse_export.py
 ## Support
 
 For questions or issues:
-1. Check `README.md` for usage documentation
-2. Check `docs/QUICKSTART.md` for getting started
-3. Review `examples/` for code samples
-4. Check `tests/` for test patterns
-5. Contact your team's maintainer
+1. Check `README.md` for usage documentation and Quick Start guide
+2. Review `examples/` for code samples
+3. Check `tests/` for test patterns
+4. Contact your team's maintainer
 
 ## Next Steps
 

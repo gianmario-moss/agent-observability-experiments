@@ -641,7 +641,7 @@ def calculate_metrics_cmd(
         click.echo(f"✓ Saved metrics to {output_path}")
         click.echo()
         click.echo("Next step:")
-        click.echo(f"  telemetry-analyzer generate-report --metrics {output}")
+        click.echo(f"  telemetry-analyzer generate-report --metrics {output} --start-date {start_date.strftime('%Y-%m-%d')} --end-date {end_date.strftime('%Y-%m-%d')}")
 
     except Exception as e:
         click.echo(f"\n✗ Error: {e}", err=True)
@@ -700,6 +700,10 @@ def generate_report_cmd(
     if output_dir is None:
         output_dir = str(get_partition_path("./data", project_id, agent_id, "reports"))
 
+    # Extract timestamp from metrics filename to use for report
+    metrics_path = Path(metrics)
+    metrics_filename = metrics_path.stem  # e.g., "2026-03-10T08-31-28Z"
+
     try:
         click.echo("=" * 60)
         click.echo("GENERATE REPORT: Creating analysis report")
@@ -743,7 +747,8 @@ def generate_report_cmd(
         # Generate notebook
         if report_format in ("notebook", "both"):
             click.echo("Generating Jupyter notebook...")
-            notebook_path = output_path / "analysis_report.ipynb"
+            # Use same timestamp as metrics file
+            notebook_path = output_path / f"{metrics_filename}.ipynb"
             notebook_gen = NotebookGenerator()
 
             config_dict = {
@@ -771,7 +776,7 @@ def generate_report_cmd(
         click.echo(f"Output directory: {output_path}")
         if report_format in ("notebook", "both"):
             click.echo(f"\nView report:")
-            click.echo(f"  jupyter notebook {output_path}/analysis_report.ipynb")
+            click.echo(f"  jupyter notebook {output_path}/{metrics_filename}.ipynb")
 
     except Exception as e:
         click.echo(f"\n✗ Error: {e}", err=True)

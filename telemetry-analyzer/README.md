@@ -101,8 +101,9 @@ telemetry-analyzer/
             ├── metrics/            # Timestamped metrics with metadata
             │   ├── 2026-03-10T08-30-15Z.json
             │   └── 2026-03-10T14-45-22Z.json
-            └── reports/            # Generated reports
-                └── analysis_report.ipynb
+            └── reports/            # Timestamped reports matching metrics
+                ├── 2026-03-10T08-30-15Z.ipynb
+                └── 2026-03-10T14-45-22Z.ipynb
 ```
 
 **Example:**
@@ -116,6 +117,8 @@ data/
         │   ├── 2026-03-10T08-30-15Z.json
         │   └── 2026-03-10T14-45-22Z.json
         └── reports/
+            ├── 2026-03-10T08-30-15Z.ipynb
+            └── 2026-03-10T14-45-22Z.ipynb
 ```
 
 **Benefits:**
@@ -258,9 +261,12 @@ uv run telemetry-analyzer generate-report \
 ```
 
 **Output:**
-- `data/project_id={project_id}/agent_id={agent_id}/reports/analysis_report.ipynb` - Jupyter notebook (if format includes notebook)
+- `data/project_id={project_id}/agent_id={agent_id}/reports/{timestamp}.ipynb` - Jupyter notebook matching metrics file timestamp
 
-**Note:** Replace `{project_id}` and `{agent_id}` with your actual values, or use shell variables from your `.env`
+**Note:**
+- Report filename matches the metrics file (e.g., `2026-03-10T08-30-15Z.ipynb`)
+- This makes it easy to trace reports back to their source metrics
+- Replace `{project_id}` and `{agent_id}` with your actual values
 
 ## Advanced Usage
 

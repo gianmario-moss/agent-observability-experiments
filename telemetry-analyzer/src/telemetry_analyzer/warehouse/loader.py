@@ -1,10 +1,13 @@
 """Warehouse table loader for pandas DataFrames."""
 
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Tuple
 
 import pandas as pd
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -189,12 +192,22 @@ class WarehouseLoader:
             file_path: Path to CSV file
 
         Returns:
-            DataFrame
+            DataFrame (empty if file doesn't exist or is malformed)
         """
         if not file_path.exists():
             return pd.DataFrame()
 
-        return pd.read_csv(file_path)
+        try:
+            return pd.read_csv(file_path)
+        except pd.errors.EmptyDataError:
+            logger.warning(f"Empty CSV file (no data): {file_path}")
+            return pd.DataFrame()
+        except pd.errors.ParserError as e:
+            logger.warning(f"Malformed CSV file: {file_path} - {e}")
+            return pd.DataFrame()
+        except Exception as e:
+            logger.warning(f"Could not load CSV file: {file_path} - {e}")
+            return pd.DataFrame()
 
     def _load_jsonl(self, file_path: Path) -> pd.DataFrame:
         """Load JSONL file into DataFrame.
@@ -203,12 +216,19 @@ class WarehouseLoader:
             file_path: Path to JSONL file
 
         Returns:
-            DataFrame
+            DataFrame (empty if file doesn't exist or is malformed)
         """
         if not file_path.exists():
             return pd.DataFrame()
 
-        return pd.read_json(file_path, lines=True)
+        try:
+            return pd.read_json(file_path, lines=True)
+        except ValueError as e:
+            logger.warning(f"Malformed JSONL file: {file_path} - {e}")
+            return pd.DataFrame()
+        except Exception as e:
+            logger.warning(f"Could not load JSONL file: {file_path} - {e}")
+            return pd.DataFrame()
 
     def _load_parquet(self, file_path: Path) -> pd.DataFrame:
         """Load Parquet file into DataFrame.
@@ -217,12 +237,16 @@ class WarehouseLoader:
             file_path: Path to Parquet file
 
         Returns:
-            DataFrame
+            DataFrame (empty if file doesn't exist or is malformed)
         """
         if not file_path.exists():
             return pd.DataFrame()
 
-        return pd.read_parquet(file_path)
+        try:
+            return pd.read_parquet(file_path)
+        except Exception as e:
+            logger.warning(f"Could not load Parquet file: {file_path} - {e}")
+            return pd.DataFrame()
 
     def get_available_dates(self) -> list[str]:
         """List all dates with data in warehouse.

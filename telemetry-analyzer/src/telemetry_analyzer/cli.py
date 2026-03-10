@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -744,25 +745,16 @@ def generate_report_cmd(
             charts = generate_charts(sessions, metrics_data)
             click.echo(f"  ✓ Generated {len(charts)} charts")
 
-        # Generate notebook
+        # Generate notebook from template
         if report_format in ("notebook", "both"):
             click.echo("Generating Jupyter notebook...")
             # Use same timestamp as metrics file
             notebook_path = output_path / f"{metrics_filename}.ipynb"
-            notebook_gen = NotebookGenerator()
 
-            config_dict = {
-                "start_date": start_date.isoformat() if start_date else None,
-                "end_date": end_date.isoformat() if end_date else None,
-            }
+            # Copy template
+            template_path = Path(__file__).parent / "templates" / "analysis_report.ipynb"
+            shutil.copy(template_path, notebook_path)
 
-            notebook_gen.generate(
-                sessions=sessions or [],
-                metrics=metrics_data,
-                charts=charts,
-                output_path=notebook_path,
-                config=config_dict,
-            )
             click.echo(f"  ✓ Notebook: {notebook_path}")
 
         # TODO: Generate HTML report

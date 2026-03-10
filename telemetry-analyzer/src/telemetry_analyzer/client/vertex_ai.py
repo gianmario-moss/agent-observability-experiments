@@ -167,41 +167,54 @@ class VertexAIClient:
             invocation_id=raw_event.get("invocationId"),
         )
 
-    def _build_date_filter(
+    def _filter_sessions_by_date(
         self,
+        sessions: List[Dict[str, Any]],
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
-    ) -> str:
-        """Build filter expression for date range.
+    ) -> List[Dict[str, Any]]:
+        """Filter sessions by date range (client-side).
+
+        Vertex AI API doesn't support createTime filtering, so we filter client-side.
 
         Args:
-            start_date: Optional start date
-            end_date: Optional end date
+            sessions: List of raw session objects
+            start_date: Optional start date (inclusive)
+            end_date: Optional end date (inclusive)
 
         Returns:
-            Filter expression string or empty string
+            Filtered list of sessions
         """
         if not start_date and not end_date:
-            return ""
+            return sessions
 
-        filters = []
+        filtered = []
+        for session in sessions:
+            create_time_str = session.get("createTime", "")
+            if not create_time_str:
+                continue
 
-        if start_date:
-            # Convert to ISO 8601 with timezone
-            start_iso = start_date.isoformat()
-            if not start_date.tzinfo:
-                start_iso += "Z"
-            filters.append(f'createTime>="{start_iso}"')
+            # Parse createTime (ISO 8601 format)
+            try:
+                # Remove microseconds if present for compatibility
+                if "." in create_time_str:
+                    create_time_str = create_time_str.split(".")[0] + "Z"
+                create_time = datetime.fromisoformat(create_time_str.replace("Z", "+00:00"))
+            except ValueError:
+                logger.warning(f"Could not parse createTime: {create_time_str}")
+                continue
 
-        if end_date:
-            # Add 1 day to include the entire end date
-            end_date_inclusive = end_date + timedelta(days=1)
-            end_iso = end_date_inclusive.isoformat()
-            if not end_date_inclusive.tzinfo:
-                end_iso += "Z"
-            filters.append(f'createTime<"{end_iso}"')
+            # Check date range (make datetime.date for comparison)
+            session_date = create_time.date()
 
-        return " AND ".join(filters)
+            if start_date and session_date < start_date.date():
+                continue
+            if end_date and session_date > end_date.date():
+                continue
+
+            filtered.append(session)
+
+        return filtered
 
     def _list_all_sessions(
         self,
@@ -316,11 +329,14 @@ class VertexAIClient:
         end_date: Optional[datetime] = None,
         include_events: bool = True,
     ) -> List[Session]:
-        """Fetch sessions from Vertex AI with server-side date filtering.
+        """Fetch sessions from Vertex AI with client-side date filtering.
+
+        Note: Vertex AI API doesn't support createTime filtering, so we fetch all
+        sessions and filter by date on the client side.
 
         Args:
-            start_date: Optional start date filter (applied server-side)
-            end_date: Optional end date filter (applied server-side)
+            start_date: Optional start date filter (applied client-side, inclusive)
+            end_date: Optional end date filter (applied client-side, inclusive)
             include_events: Whether to fetch events for each session
 
         Returns:
@@ -330,14 +346,17 @@ class VertexAIClient:
         logger.info("FETCHING SESSION DATA")
         logger.info("=" * 60)
 
-        # Build filter expression
-        filter_expr = self._build_date_filter(start_date, end_date)
-
-        # Fetch sessions with filtering
+        # Fetch all sessions (no server-side date filter - API doesn't support it)
+        # We'll filter by date client-side
         raw_sessions = self._list_all_sessions(
-            filter_expr=filter_expr,
             order_by="createTime desc",
         )
+
+        # Filter by date range (client-side)
+        if start_date or end_date:
+            logger.info(f"Filtering {len(raw_sessions)} sessions by date range...")
+            raw_sessions = self._filter_sessions_by_date(raw_sessions, start_date, end_date)
+            logger.info(f"  ✓ {len(raw_sessions)} sessions after date filtering")
 
         sessions = []
         iterator = (

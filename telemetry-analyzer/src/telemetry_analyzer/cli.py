@@ -25,6 +25,8 @@ from .metrics.usage import UsageMetrics
 from .models.session import Session, SessionCategory
 from .reporting.json_exporter import JSONExporter
 from .reporting.notebook import NotebookGenerator
+from .utils.paths import get_partition_path
+from .utils.session_parser import validate_sessions_same_agent
 from .visualization.charts import ChartGenerator
 
 
@@ -175,7 +177,7 @@ def cli():
 @click.option("--agent-id", default=lambda: os.getenv("AGENT_ID"), help="Reasoning Engine ID (or set AGENT_ID env var)")
 @click.option("--start-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="Start date (YYYY-MM-DD)")
 @click.option("--end-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="End date (YYYY-MM-DD)")
-@click.option("--output-dir", type=click.Path(), default="./raw_data", help="Output directory for raw JSON files")
+@click.option("--output-dir", type=click.Path(), default=None, help="Output directory (default: ./data/project_id={project_id}/agent_id={agent_id}/raw_data)")
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
 def download(
     project_id: Optional[str],
@@ -183,7 +185,7 @@ def download(
     agent_id: Optional[str],
     start_date: datetime,
     end_date: datetime,
-    output_dir: str,
+    output_dir: Optional[str],
     verbose: bool,
 ):
     """EXTRACT: Download raw session data from Vertex AI.
@@ -194,15 +196,12 @@ def download(
     \b
     Example:
       telemetry-analyzer download \\
-        --project-id vanta-staging \\
-        --agent-id YOUR_AGENT_ID \\
         --start-date 2026-03-01 \\
-        --end-date 2026-03-04 \\
-        --output-dir ./raw_data
+        --end-date 2026-03-04
 
     \b
-    This creates:
-      raw_data/
+    This creates (with automatic partitioning):
+      data/{project_id}/{agent_id}/raw_data/
       ├── 2026-03-01.json
       ├── 2026-03-02.json
       ├── 2026-03-03.json
@@ -217,6 +216,10 @@ def download(
         raise click.UsageError(
             "Missing --agent-id. Either provide it as a CLI argument or set AGENT_ID environment variable."
         )
+
+    # Use partitioned path if not specified
+    if output_dir is None:
+        output_dir = str(get_partition_path("./data", project_id, agent_id, "raw_data"))
 
     try:
         click.echo("=" * 60)
@@ -291,7 +294,7 @@ def download(
         click.echo(f"Raw data directory: {output_dir}/")
         click.echo()
         click.echo("Next step:")
-        click.echo(f"  telemetry-analyzer transform --input-dir {output_dir} --warehouse-dir ./warehouse")
+        click.echo(f"  telemetry-analyzer transform --start-date {start_date.strftime('%Y-%m-%d')} --end-date {end_date.strftime('%Y-%m-%d')}")
 
     except Exception as e:
         click.echo(f"\n✗ Error: {e}", err=True)
@@ -302,8 +305,10 @@ def download(
 
 
 @cli.command()
-@click.option("--input-dir", type=click.Path(exists=True), required=True, help="Input directory with raw JSON files")
-@click.option("--warehouse-dir", type=click.Path(), default="./warehouse", help="Warehouse directory")
+@click.option("--input-dir", type=click.Path(exists=True), default=None, help="Input directory (default: ./data/project_id={project_id}/agent_id={agent_id}/raw_data)")
+@click.option("--warehouse-dir", type=click.Path(), default=None, help="Warehouse directory (default: ./data/project_id={project_id}/agent_id={agent_id}/warehouse)")
+@click.option("--project-id", default=lambda: os.getenv("GOOGLE_CLOUD_PROJECT"), help="GCP project ID (or set GOOGLE_CLOUD_PROJECT env var)")
+@click.option("--agent-id", default=lambda: os.getenv("AGENT_ID"), help="Reasoning Engine ID (or set AGENT_ID env var)")
 @click.option("--format", "warehouse_format", type=click.Choice(["csv", "jsonl", "parquet"]), default="csv", help="Warehouse format")
 @click.option("--start-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="Start date (YYYY-MM-DD) - process files from this date onwards")
 @click.option("--end-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="End date (YYYY-MM-DD) - process files up to this date")
@@ -311,8 +316,10 @@ def download(
 @click.option("--overwrite", is_flag=True, help="Overwrite existing date partitions")
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
 def transform(
-    input_dir: str,
-    warehouse_dir: str,
+    input_dir: Optional[str],
+    warehouse_dir: Optional[str],
+    project_id: Optional[str],
+    agent_id: Optional[str],
     warehouse_format: str,
     start_date: datetime,
     end_date: datetime,
@@ -331,15 +338,13 @@ def transform(
     \b
     Example:
       telemetry-analyzer transform \\
-        --input-dir ./raw_data \\
-        --warehouse-dir ./warehouse \\
         --start-date 2026-03-01 \\
         --end-date 2026-03-04 \\
         --format csv
 
     \b
-    This creates:
-      warehouse/
+    This creates (with automatic partitioning):
+      data/{project_id}/{agent_id}/warehouse/
       ├── 2026-03-01/
       │   ├── fact_sessions.csv
       │   ├── fact_events.csv
@@ -348,12 +353,30 @@ def transform(
       ├── 2026-03-02/
       └── 2026-03-03/
     """
+    # Validate required parameters
+    if not project_id:
+        raise click.UsageError(
+            "Missing --project-id. Either provide it as a CLI argument or set GOOGLE_CLOUD_PROJECT environment variable."
+        )
+    if not agent_id:
+        raise click.UsageError(
+            "Missing --agent-id. Either provide it as a CLI argument or set AGENT_ID environment variable."
+        )
+
+    # Use partitioned paths if not specified
+    if input_dir is None:
+        input_dir = str(get_partition_path("./data", project_id, agent_id, "raw_data"))
+    if warehouse_dir is None:
+        warehouse_dir = str(get_partition_path("./data", project_id, agent_id, "warehouse"))
+
     try:
         from .warehouse import LocalWarehouse
 
         click.echo("=" * 60)
         click.echo("LOAD: Transforming raw JSON to warehouse tables")
         click.echo("=" * 60)
+        click.echo(f"Project: {project_id}")
+        click.echo(f"Agent: {agent_id}")
         click.echo(f"Input: {input_dir}/")
         click.echo(f"Warehouse: {warehouse_dir}/")
         click.echo(f"Format: {warehouse_format}")
@@ -429,6 +452,12 @@ def transform(
             filtered_sessions = category_filter.apply(filtered_sessions)
             click.echo(f"✓ Filtered to {len(filtered_sessions)} sessions in categories: {', '.join(category)}")
 
+        # Validate all sessions from expected project/agent
+        click.echo()
+        click.echo("Validating sessions...")
+        validate_sessions_same_agent(filtered_sessions, project_id, agent_id)
+        click.echo("✓ All sessions from same project/agent")
+
         # Write to warehouse in date partitions
         click.echo()
         click.echo("Writing to warehouse...")
@@ -472,7 +501,7 @@ def transform(
         click.echo("=" * 60)
         click.echo()
         click.echo("Next step:")
-        click.echo(f"  telemetry-analyzer calculate-metrics --warehouse-dir {warehouse_dir} --start-date YYYY-MM-DD --end-date YYYY-MM-DD")
+        click.echo(f"  telemetry-analyzer calculate-metrics --start-date {start_date.strftime('%Y-%m-%d')} --end-date {end_date.strftime('%Y-%m-%d')}")
 
     except Exception as e:
         click.echo(f"\n✗ Error: {e}", err=True)
@@ -483,21 +512,25 @@ def transform(
 
 
 @cli.command("calculate-metrics")
-@click.option("--warehouse-dir", type=click.Path(exists=True), required=True, help="Warehouse directory")
+@click.option("--warehouse-dir", type=click.Path(exists=True), default=None, help="Warehouse directory (default: ./data/project_id={project_id}/agent_id={agent_id}/warehouse)")
+@click.option("--project-id", default=lambda: os.getenv("GOOGLE_CLOUD_PROJECT"), help="GCP project ID (or set GOOGLE_CLOUD_PROJECT env var)")
+@click.option("--agent-id", default=lambda: os.getenv("AGENT_ID"), help="Reasoning Engine ID (or set AGENT_ID env var)")
 @click.option("--start-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="Start date (YYYY-MM-DD)")
 @click.option("--end-date", type=click.DateTime(formats=["%Y-%m-%d"]), required=True, help="End date (YYYY-MM-DD)")
 @click.option("--format", "warehouse_format", type=click.Choice(["csv", "jsonl", "parquet"]), default="csv", help="Warehouse format")
-@click.option("--output", type=click.Path(), default="metrics.json", help="Output metrics file")
+@click.option("--output", type=click.Path(), default=None, help="Output file (default: ./data/project_id={project_id}/agent_id={agent_id}/metrics/{timestamp}.json)")
 @click.option("--no-usage", is_flag=True, help="Skip usage metrics")
 @click.option("--no-performance", is_flag=True, help="Skip performance metrics")
 @click.option("--no-quality", is_flag=True, help="Skip quality metrics")
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
 def calculate_metrics_cmd(
-    warehouse_dir: str,
+    warehouse_dir: Optional[str],
+    project_id: Optional[str],
+    agent_id: Optional[str],
     start_date: datetime,
     end_date: datetime,
     warehouse_format: str,
-    output: str,
+    output: Optional[str],
     no_usage: bool,
     no_performance: bool,
     no_quality: bool,
@@ -511,17 +544,36 @@ def calculate_metrics_cmd(
     \b
     Example:
       telemetry-analyzer calculate-metrics \\
-        --warehouse-dir ./warehouse \\
         --start-date 2026-03-01 \\
-        --end-date 2026-03-04 \\
-        --output metrics.json
+        --end-date 2026-03-04
     """
+    # Validate required parameters
+    if not project_id:
+        raise click.UsageError(
+            "Missing --project-id. Either provide it as a CLI argument or set GOOGLE_CLOUD_PROJECT environment variable."
+        )
+    if not agent_id:
+        raise click.UsageError(
+            "Missing --agent-id. Either provide it as a CLI argument or set AGENT_ID environment variable."
+        )
+
+    # Use partitioned paths if not specified
+    if warehouse_dir is None:
+        warehouse_dir = str(get_partition_path("./data", project_id, agent_id, "warehouse"))
+    if output is None:
+        # Use timestamped metrics file in metrics/ folder
+        metrics_dir = get_partition_path("./data", project_id, agent_id, "metrics")
+        timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H-%M-%SZ")
+        output = str(metrics_dir / f"{timestamp}.json")
+
     try:
         from .warehouse import LocalWarehouse, calculate_usage_metrics, calculate_performance_metrics, calculate_quality_metrics
 
         click.echo("=" * 60)
         click.echo("CALCULATE METRICS: Analyzing warehouse data")
         click.echo("=" * 60)
+        click.echo(f"Project: {project_id}")
+        click.echo(f"Agent: {agent_id}")
         click.echo(f"Warehouse: {warehouse_dir}")
         click.echo(f"Date range: {start_date.date()} to {end_date.date()}")
         click.echo()
@@ -544,35 +596,52 @@ def calculate_metrics_cmd(
             sys.exit(1)
 
         # Calculate metrics
-        metrics = {}
+        metrics_data = {}
 
         if not no_usage:
             click.echo("Calculating usage metrics...")
-            metrics["usage"] = calculate_usage_metrics(tables)
+            metrics_data["usage"] = calculate_usage_metrics(tables)
             click.echo("  ✓ Usage metrics")
 
         if not no_performance:
             click.echo("Calculating performance metrics...")
-            metrics["performance"] = calculate_performance_metrics(tables)
+            metrics_data["performance"] = calculate_performance_metrics(tables)
             click.echo("  ✓ Performance metrics")
 
         if not no_quality:
             click.echo("Calculating quality metrics...")
-            metrics["quality"] = calculate_quality_metrics(tables)
+            metrics_data["quality"] = calculate_quality_metrics(tables)
             click.echo("  ✓ Quality metrics")
+
+        # Add metadata for traceability
+        metrics_output = {
+            "metadata": {
+                "project_id": project_id,
+                "agent_id": agent_id,
+                "start_date": start_date.strftime("%Y-%m-%d"),
+                "end_date": end_date.strftime("%Y-%m-%d"),
+                "warehouse_path": warehouse_dir,
+                "warehouse_format": warehouse_format,
+                "calculated_at": datetime.utcnow().isoformat() + "Z",
+                "session_count": len(tables.df_sessions),
+                "event_count": len(tables.df_events),
+                "tool_call_count": len(tables.df_tools),
+            },
+            "metrics": metrics_data,
+        }
 
         # Save metrics
         output_path = Path(output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         with open(output_path, 'w') as f:
-            json.dump(metrics, f, indent=2, default=str)
+            json.dump(metrics_output, f, indent=2, default=str)
 
         click.echo()
         click.echo(f"✓ Saved metrics to {output_path}")
         click.echo()
         click.echo("Next step:")
-        click.echo(f"  telemetry-analyzer generate-report --metrics {output} --warehouse-dir {warehouse_dir}")
+        click.echo(f"  telemetry-analyzer generate-report --metrics {output}")
 
     except Exception as e:
         click.echo(f"\n✗ Error: {e}", err=True)
@@ -584,18 +653,22 @@ def calculate_metrics_cmd(
 
 @cli.command("generate-report")
 @click.option("--metrics", type=click.Path(exists=True), required=True, help="Metrics JSON file")
-@click.option("--warehouse-dir", type=click.Path(exists=True), help="Warehouse directory (for visualizations)")
+@click.option("--warehouse-dir", type=click.Path(exists=True), default=None, help="Warehouse directory (default: ./data/project_id={project_id}/agent_id={agent_id}/warehouse)")
+@click.option("--project-id", default=lambda: os.getenv("GOOGLE_CLOUD_PROJECT"), help="GCP project ID (or set GOOGLE_CLOUD_PROJECT env var)")
+@click.option("--agent-id", default=lambda: os.getenv("AGENT_ID"), help="Reasoning Engine ID (or set AGENT_ID env var)")
 @click.option("--start-date", type=click.DateTime(formats=["%Y-%m-%d"]), help="Start date (YYYY-MM-DD)")
 @click.option("--end-date", type=click.DateTime(formats=["%Y-%m-%d"]), help="End date (YYYY-MM-DD)")
-@click.option("--output-dir", type=click.Path(), default="./reports", help="Output directory")
+@click.option("--output-dir", type=click.Path(), default=None, help="Output directory (default: ./data/project_id={project_id}/agent_id={agent_id}/reports)")
 @click.option("--format", "report_format", type=click.Choice(["notebook", "html", "both"]), default="both", help="Report format")
 @click.option("--verbose", "-v", is_flag=True, help="Enable verbose output")
 def generate_report_cmd(
     metrics: str,
     warehouse_dir: Optional[str],
+    project_id: Optional[str],
+    agent_id: Optional[str],
     start_date: Optional[datetime],
     end_date: Optional[datetime],
-    output_dir: str,
+    output_dir: Optional[str],
     report_format: str,
     verbose: bool,
 ):
@@ -607,15 +680,32 @@ def generate_report_cmd(
     \b
     Example:
       telemetry-analyzer generate-report \\
-        --metrics metrics.json \\
-        --warehouse-dir ./warehouse \\
-        --output-dir ./reports \\
-        --format both
+        --metrics ./data/{project_id}/{agent_id}/metrics.json \\
+        --start-date 2026-03-01 \\
+        --end-date 2026-03-04
     """
+    # Validate required parameters
+    if not project_id:
+        raise click.UsageError(
+            "Missing --project-id. Either provide it as a CLI argument or set GOOGLE_CLOUD_PROJECT environment variable."
+        )
+    if not agent_id:
+        raise click.UsageError(
+            "Missing --agent-id. Either provide it as a CLI argument or set AGENT_ID environment variable."
+        )
+
+    # Use partitioned paths if not specified
+    if warehouse_dir is None:
+        warehouse_dir = str(get_partition_path("./data", project_id, agent_id, "warehouse"))
+    if output_dir is None:
+        output_dir = str(get_partition_path("./data", project_id, agent_id, "reports"))
+
     try:
         click.echo("=" * 60)
         click.echo("GENERATE REPORT: Creating analysis report")
         click.echo("=" * 60)
+        click.echo(f"Project: {project_id}")
+        click.echo(f"Agent: {agent_id}")
         click.echo(f"Metrics: {metrics}")
         click.echo(f"Output: {output_dir}")
         click.echo()

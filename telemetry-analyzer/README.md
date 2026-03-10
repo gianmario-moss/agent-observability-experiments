@@ -78,23 +78,68 @@ AGENT_ID=1234567890123456789
 - **AGENT_ID**: Find in Google Cloud Console → Vertex AI → Agents
 - **GOOGLE_CLOUD_LOCATION**: Check your agent's region (e.g., `us-central1`, `europe-west3`)
 
-Once configured, the CLI reads credentials from `.env` automatically - you only need to specify local paths and dates in commands!
+Once configured, the CLI uses **automatic partitioning** - all data is organized under `./data/{project_id}/{agent_id}/` with no path arguments needed!
+
+### Directory Structure
+
+Data is **automatically partitioned** using Hive-style `key=value` format:
+
+```
+telemetry-analyzer/
+└── data/
+    └── project_id={project_id}/    # From GOOGLE_CLOUD_PROJECT env var
+        └── agent_id={agent_id}/    # From AGENT_ID env var
+            ├── raw_data/           # Downloaded JSON files
+            │   ├── 2026-03-01.json
+            │   └── 2026-03-02.json
+            ├── warehouse/          # Date-partitioned fact tables
+            │   ├── 2026-03-01/
+            │   │   ├── fact_sessions.csv
+            │   │   ├── fact_events.csv
+            │   │   └── fact_tool_calls.csv
+            │   └── 2026-03-02/
+            ├── metrics/            # Timestamped metrics with metadata
+            │   ├── 2026-03-10T08-30-15Z.json
+            │   └── 2026-03-10T14-45-22Z.json
+            └── reports/            # Generated reports
+                └── analysis_report.ipynb
+```
+
+**Example:**
+```
+data/
+└── project_id=869927649557/
+    └── agent_id=2777559885808664576/
+        ├── raw_data/
+        ├── warehouse/
+        ├── metrics/
+        │   ├── 2026-03-10T08-30-15Z.json
+        │   └── 2026-03-10T14-45-22Z.json
+        └── reports/
+```
+
+**Benefits:**
+- ✅ Self-documenting directory structure (clear what each ID represents)
+- ✅ Complete data isolation between projects/agents
+- ✅ Easy multi-agent management
+- ✅ No path arguments needed in commands
+- ✅ Compatible with data lake tools (Hive, Spark, etc.)
 
 ### Step 1: Extract - Download Raw Data from Vertex AI
 
-Download sessions from Vertex AI and save to JSON files:
+Download sessions from Vertex AI (automatic partitioning):
 
 ```bash
 # The CLI reads GOOGLE_CLOUD_PROJECT, AGENT_ID, and GOOGLE_CLOUD_LOCATION from .env
+# Data saved to: ./data/{project_id}/{agent_id}/raw_data/
 uv run telemetry-analyzer download \
   --start-date 2026-03-01 \
-  --end-date 2026-03-04 \
-  --output-dir ./raw_data
+  --end-date 2026-03-04
 ```
 
 This creates:
 ```
-raw_data/
+data/project_id={project_id}/agent_id={agent_id}/raw_data/
 ├── 2026-03-01.json
 ├── 2026-03-02.json
 ├── 2026-03-03.json
@@ -106,10 +151,10 @@ raw_data/
 Transform the raw JSON files into a date-partitioned warehouse:
 
 ```bash
-# Transform to warehouse (specify date range and local paths)
+# Transform to warehouse with automatic partitioning
+# Reads from: ./data/{project_id}/{agent_id}/raw_data/
+# Writes to: ./data/{project_id}/{agent_id}/warehouse/
 uv run telemetry-analyzer transform \
-  --input-dir ./raw_data \
-  --warehouse-dir ./warehouse \
   --start-date 2026-03-01 \
   --end-date 2026-03-04 \
   --format csv
@@ -117,7 +162,7 @@ uv run telemetry-analyzer transform \
 
 This creates date-partitioned warehouse:
 ```
-warehouse/
+data/project_id={project_id}/agent_id={agent_id}/warehouse/
 ├── 2026-03-01/
 │   ├── fact_sessions.csv
 │   ├── fact_events.csv
@@ -130,7 +175,7 @@ warehouse/
 
 **Available formats:** csv (default), jsonl, parquet
 
-**Date filtering:** The transform command now requires `--start-date` and `--end-date` to explicitly control which files are processed. This enables:
+**Date filtering:** The transform command requires `--start-date` and `--end-date` to explicitly control which files are processed. This enables:
 - **Incremental processing**: Only transform new data (e.g., yesterday's files)
 - **Selective updates**: Re-process specific date ranges without touching others
 - **Explicit control**: Prevents accidental full warehouse rebuilds
@@ -139,24 +184,18 @@ warehouse/
 ```bash
 # Process only today's data (incremental)
 uv run telemetry-analyzer transform \
-  --input-dir ./raw_data \
-  --warehouse-dir ./warehouse \
   --start-date 2026-03-08 \
   --end-date 2026-03-08 \
   --format csv
 
 # Process a specific week
 uv run telemetry-analyzer transform \
-  --input-dir ./raw_data \
-  --warehouse-dir ./warehouse \
   --start-date 2026-03-01 \
   --end-date 2026-03-07 \
   --format csv
 
 # See which files are filtered (verbose mode)
 uv run telemetry-analyzer transform \
-  --input-dir ./raw_data \
-  --warehouse-dir ./warehouse \
   --start-date 2026-03-01 \
   --end-date 2026-03-04 \
   --format csv \
@@ -168,12 +207,38 @@ uv run telemetry-analyzer transform \
 Calculate metrics by aggregating warehouse data (no API calls required):
 
 ```bash
-# Calculate metrics from warehouse
+# Calculate metrics from warehouse (automatic partitioning)
+# Reads from: ./data/project_id={project_id}/agent_id={agent_id}/warehouse/
+# Writes to: ./data/project_id={project_id}/agent_id={agent_id}/metrics/{timestamp}.json
 uv run telemetry-analyzer calculate-metrics \
-  --warehouse-dir ./warehouse \
   --start-date 2026-03-01 \
-  --end-date 2026-03-04 \
-  --output metrics.json
+  --end-date 2026-03-04
+```
+
+**Metrics Files:**
+- Each calculation creates a timestamped file: `2026-03-10T08-30-15Z.json`
+- Files include complete metadata (date range, warehouse path, session counts, etc.)
+- Multiple calculations can coexist for different date ranges or parameters
+- Full history of metrics calculations is preserved
+
+**Metrics file structure:**
+```json
+{
+  "metadata": {
+    "project_id": "869927649557",
+    "agent_id": "2777559885808664576",
+    "start_date": "2026-03-01",
+    "end_date": "2026-03-04",
+    "calculated_at": "2026-03-10T08:30:15Z",
+    "session_count": 150,
+    ...
+  },
+  "metrics": {
+    "usage": {...},
+    "performance": {...},
+    "quality": {...}
+  }
+}
 ```
 
 **Note:** Once data is in the warehouse, you can calculate metrics for any date range without re-fetching from the API.
@@ -183,19 +248,138 @@ uv run telemetry-analyzer calculate-metrics \
 Generate analysis report from the metrics file:
 
 ```bash
-# Generate report
+# Generate report (automatic partitioning)
+# Reads from: ./data/project_id={project_id}/agent_id={agent_id}/metrics.json
+# Writes to: ./data/project_id={project_id}/agent_id={agent_id}/reports/
 uv run telemetry-analyzer generate-report \
-  --metrics metrics.json \
-  --warehouse-dir ./warehouse \
+  --metrics ./data/project_id={project_id}/agent_id={agent_id}/metrics.json \
   --start-date 2026-03-01 \
-  --end-date 2026-03-04 \
-  --output-dir ./reports
+  --end-date 2026-03-04
 ```
 
 **Output:**
-- `reports/analysis_report.html` - Interactive HTML report
-- `reports/analysis_report.md` - Markdown summary
-- `reports/analysis_report.ipynb` - Jupyter notebook (if format includes notebook)
+- `data/project_id={project_id}/agent_id={agent_id}/reports/analysis_report.ipynb` - Jupyter notebook (if format includes notebook)
+
+**Note:** Replace `{project_id}` and `{agent_id}` with your actual values, or use shell variables from your `.env`
+
+## Advanced Usage
+
+### Custom Paths (Override Automatic Partitioning)
+
+You can override automatic partitioning by specifying custom paths:
+
+```bash
+# Download to custom location
+uv run telemetry-analyzer download \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04 \
+  --output-dir ./custom_raw
+
+# Transform with custom paths
+uv run telemetry-analyzer transform \
+  --input-dir ./custom_raw \
+  --warehouse-dir ./custom_warehouse \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04
+
+# Calculate metrics with custom paths
+uv run telemetry-analyzer calculate-metrics \
+  --warehouse-dir ./custom_warehouse \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04 \
+  --output ./custom_metrics.json
+
+# Generate report with custom paths
+uv run telemetry-analyzer generate-report \
+  --metrics ./custom_metrics.json \
+  --warehouse-dir ./custom_warehouse \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04 \
+  --output-dir ./custom_reports
+```
+
+### Multi-Agent Workflows
+
+Analyze multiple agents by changing environment variables:
+
+```bash
+# Agent 1
+export AGENT_ID=1111111111111111111
+uv run telemetry-analyzer download --start-date 2026-03-01 --end-date 2026-03-04
+uv run telemetry-analyzer transform --start-date 2026-03-01 --end-date 2026-03-04
+# Data stored in: ./data/project_id={project_id}/agent_id=1111111111111111111/
+
+# Agent 2
+export AGENT_ID=2222222222222222222
+uv run telemetry-analyzer download --start-date 2026-03-01 --end-date 2026-03-04
+uv run telemetry-analyzer transform --start-date 2026-03-01 --end-date 2026-03-04
+# Data stored in: ./data/project_id={project_id}/agent_id=2222222222222222222/
+```
+
+Each agent's data is completely isolated in its own directory with self-documenting paths.
+
+## Migration from Legacy Structure
+
+**BREAKING CHANGE:** Version 2.0 introduces automatic project/agent partitioning.
+
+### Old Structure (v1.x)
+```
+telemetry-analyzer/
+├── raw_data/
+├── warehouse/
+├── reports/
+└── metrics.json
+```
+
+### New Structure (v2.0+)
+```
+telemetry-analyzer/
+└── data/
+    └── project_id={project_id}/
+        └── agent_id={agent_id}/
+            ├── raw_data/
+            ├── warehouse/
+            ├── metrics/
+            │   ├── 2026-03-10T08-30-15Z.json
+            │   └── 2026-03-10T14-45-22Z.json
+            └── reports/
+```
+
+### Migration Steps
+
+**No migration needed - just re-download:**
+
+```bash
+# 1. Ensure .env has GOOGLE_CLOUD_PROJECT and AGENT_ID
+cat .env
+# GOOGLE_CLOUD_PROJECT=vanta-staging
+# AGENT_ID=1234567890123456789
+
+# 2. Delete old data (optional - keep backups if needed)
+rm -rf ./raw_data ./warehouse ./reports ./metrics.json
+
+# 3. Re-download with automatic partitioning
+uv run telemetry-analyzer download \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04
+
+# 4. Transform with automatic partitioning
+uv run telemetry-analyzer transform \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04
+
+# 5. Calculate metrics
+uv run telemetry-analyzer calculate-metrics \
+  --start-date 2026-03-01 \
+  --end-date 2026-03-04
+
+# Data now organized in: ./data/project_id={project_id}/agent_id={agent_id}/
+```
+
+**Benefits of re-downloading:**
+- ✅ Clean slate with new structure
+- ✅ Validated data from source
+- ✅ Multi-agent support ready
 
 ## Troubleshooting
 

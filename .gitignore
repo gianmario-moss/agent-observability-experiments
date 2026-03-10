@@ -55,10 +55,11 @@ htmlcov/
 # Analysis outputs (but not Python src/ directories)
 analysis_output/
 test_output/
-/warehouse/
-telemetry-analyzer/warehouse/
 *.ipynb
 !docs/**/*.ipynb
+
+# Telemetry analyzer data (partitioned by project/agent)
+telemetry-analyzer/data/
 
 # uv
 .python-version

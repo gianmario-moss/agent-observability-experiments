@@ -132,66 +132,15 @@ uv run python scripts/analyze_sessions.py sessions.json --export conversations.t
 
 ## Telemetry Analysis & Data Warehouse
 
-### Overview
+**Note:** The telemetry-analyzer tool has been moved to a separate repository. This project contains experimental scripts and documentation for historical reference.
 
-The `telemetry-analyzer` CLI provides comprehensive analysis of agent telemetry data with **local warehouse capabilities** for efficient data storage and analysis.
+**For production telemetry analysis:** See the standalone `telemetry-analyzer` repository.
 
-**Key Features:**
-- 📊 Fetch sessions from Vertex AI and store in local warehouse
-- 💾 Date-partitioned fact tables (CSV/JSONL/Parquet)
-- 🚀 Analyze from warehouse without re-fetching (faster, offline-capable)
-- 📈 DataFrame-based metrics calculation
-- 🔄 Incremental data appends with automatic deduplication
-
-### Quick Start
-
-**Fetch and store in warehouse:**
-```bash
-uv run telemetry-analyze analyze \
-  --project-id vanta-staging \
-  --location europe-west3 \
-  --agent-id YOUR_AGENT_ID \
-  --start-date 2026-02-01 \
-  --end-date 2026-03-01 \
-  --warehouse-dir ./warehouse \
-  --output-dir ./reports
-```
-
-**Analyze from warehouse (no API calls):**
-```bash
-uv run telemetry-analyze analyze \
-  --use-warehouse \
-  --warehouse-dir ./warehouse \
-  --start-date 2026-02-01 \
-  --end-date 2026-03-01 \
-  --output-dir ./reports
-```
-
-**Warehouse structure:**
-```
-warehouse/
-├── 2026-02-01/
-│   ├── fact_sessions.csv        # One row per session
-│   ├── fact_events.csv          # One row per event
-│   ├── fact_tool_calls.csv      # One row per tool call
-│   └── sessions.json.gz         # Original Session objects
-├── 2026-02-02/
-│   └── ...
-└── 2026-03-01/
-    └── ...
-```
-
-### Documentation
-
-For detailed warehouse documentation, see the Python API examples in `tests/examples/example_warehouse_analysis.py`.
-
-### Use Cases
-
-1. **Daily monitoring**: Fetch yesterday's data and append to warehouse
-2. **Historical analysis**: Analyze months of data without re-fetching
-3. **Cost tracking**: Calculate LLM API costs from warehouse data
-4. **BigQuery export**: Upload fact tables to cloud for dashboards
-5. **Offline analysis**: Work with cached data when offline
+**Experimental resources in this repo:**
+- `telemetry-analyzer/` - Development version (use for experimentation)
+- `docs/AUTOMATION.md` - Automation examples
+- `docs/FULL_REPORT_IMPLEMENTATION_PLAN.md` - Implementation notes
+- `tests/test_telemetry_analyzer.py` - Integration tests
 
 ## LLM Observability
 

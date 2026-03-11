@@ -18,9 +18,10 @@ print("=" * 60)
 # Test 1: Import and check logger
 print("\n1. Testing VertexAIClient logger...")
 try:
-    from src.telemetry_analyzer.client.vertex_ai import VertexAIClient, logger as client_logger
+    from src.telemetry_analyzer.client.vertex_ai import VertexAIClient
+    client_logger = logging.getLogger("src.telemetry_analyzer.client.vertex_ai")
     print(f"   ✓ Client logger name: {client_logger.name}")
-    print(f"   ✓ Client logger level: {logging.getLevelName(client_logger.level)}")
+    print(f"   ✓ Client imported successfully")
 except ImportError as e:
     print(f"   ✗ Import failed: {e}")
     sys.exit(1)

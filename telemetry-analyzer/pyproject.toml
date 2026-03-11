@@ -1,6 +1,6 @@
 [project]
 name = "telemetry-analyzer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Telemetry analysis for Google Vertex AI agents with local warehouse capabilities"
 requires-python = ">=3.9"
 readme = "README.md"

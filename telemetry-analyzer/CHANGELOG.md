@@ -54,6 +54,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - seaborn >= 0.12.0
 - And more (see pyproject.toml)
 
+## [0.2.0] - 2026-03-11
+
+### Added
+- **Template-Based Report Generation**: Jupyter notebook template for analysis reports
+  - `src/telemetry_analyzer/templates/analysis_report.ipynb` - Reusable template with placeholder cells
+  - Template includes sections for metrics visualization, data exploration, and custom analysis
+  - Users can customize template and add their own analysis cells
+- **Timestamped Report Naming**: Reports now match metrics file timestamps
+  - Format: `{timestamp}.ipynb` (e.g., `2026-03-10T08-31-28Z.ipynb`)
+  - Consistent naming between metrics and reports
+
+### Changed
+- **generate-report Command**: Switched from programmatic notebook generation to template copying
+  - Now copies `templates/analysis_report.ipynb` instead of using NotebookGenerator
+  - Simpler, faster report generation with consistent structure
+  - Users can modify template for custom analysis workflows
+- **Simplified Dependencies**: Removed Makefile in favor of direct `uv` commands
+  - No broken tool dependencies (black, flake8, mypy)
+  - Less maintenance overhead
+  - Clearer command documentation
+
+### Removed
+- **Makefile**: Removed in favor of direct `uv` commands
+  - Users run commands directly: `uv run pytest`, `uv build`, etc.
+  - Eliminates broken lint/format targets that referenced missing tools
+
+### Developer Notes
+- NotebookGenerator class retained for potential future programmatic use cases
+- Template approach allows users to customize analysis without code changes
+
 ## [Unreleased]
 
 ### Planned
